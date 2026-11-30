@@ -13,7 +13,7 @@ Legenda: **Bloqueia o lançamento** (sem isso não lança), **Em aberto** (preci
 - Devoluções: pedido respondido em até 48 horas úteis; a nutricionista devolve pela plataforma do Mercado Pago.
 - Contestações de cartão: a nutricionista acompanha o e-mail, com a ajuda do irmão do Lucas.
 - Preços confirmados pela nutricionista em 26/11/2026.
-- Nota fiscal: emitida ao final do atendimento por videochamada (não na compra), pela nutricionista ou pelo contador, e enviada ao cliente por e-mail. Se houver devolução depois do atendimento, a nota precisa ser cancelada. A nutricionista segue acertando os detalhes de impostos com o contador.
+- Nota fiscal: emitida ao final do atendimento por videochamada (não na compra), manualmente pela nutricionista a cada atendimento (decidido em 30/11: sem integração com contador nem emissão automática pelo site), e enviada ao cliente por e-mail. Se houver devolução depois do atendimento, a nota precisa ser cancelada.
 - Segurança da conta do Mercado Pago: resolvida pela nutricionista em 26/11/2026.
 - Preparação feita em 26/11/2026: backup do banco, perfil de teste apagado (só resta a conta da nutricionista), cupons antigos desativados e criados TESTE99 (99%, 4 usos) e TESTE95 (95%, 3 usos), válidos até 30/11.
 - Hospedagem: Vercel e Supabase gratuitos nos primeiros dias. Risco aceito: os Termos da Vercel só preveem o plano gratuito para uso não comercial (pode haver suspensão); por isso o backup semanal do banco é obrigatório e a migração para a Vercel Pro deve ser reavaliada logo após as primeiras vendas.

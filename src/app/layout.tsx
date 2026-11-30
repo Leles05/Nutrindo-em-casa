@@ -20,13 +20,32 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const TITULO = "Nutrindo em Casa • Seletividade alimentar | Dra. Laís Leles";
+const DESCRICAO =
+  "Acompanhamento online com a nutricionista pediátrica Dra. Laís Leles: plano alimentar e estratégias práticas para filhos com seletividade alimentar.";
+
 export const metadata: Metadata = {
-  title: "Nutrindo em Casa • Dra. Laís Leles",
-  description: "Plataforma de acompanhamento nutricional infantil humanizado e acolhedor",
+  metadataBase: new URL("https://www.nutrindoemcasa.com.br"),
+  title: TITULO,
+  description: DESCRICAO,
   manifest: "/manifest.json",
+  // O Google só usa favicon QUADRADO (de preferência em múltiplos de 48 px); o antigo era 596x665 e por isso aparecia o globo.
   icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
+    icon: [
+      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icon-192.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Nutrindo em Casa",
+    title: TITULO,
+    description: DESCRICAO,
+    url: "/",
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Nutrindo em Casa" }],
   },
   appleWebApp: {
     capable: true,

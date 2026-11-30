@@ -110,6 +110,51 @@ describe("Pagamento confirmado de pedido", () => {
   });
 });
 
+describe("Upgrade pago por Pix (Trimestral -> Anual)", () => {
+  const ordemUpgrade = (extra: Record<string, unknown> = {}) => ({
+    ORD1: { id: "ORD1", status: "processed", status_detail: "accredited", external_reference: "upgrade-anual-123", ...extra },
+  });
+
+  it("pagamento confirmado: só agora vira Anual, ciclo de 12 meses, e a assinatura antiga do cartão é cancelada", async () => {
+    const { admin, tabelas } = bancoFalso({
+      profiles: [perfilBase({ gateway_assinatura_id: "SUB_ANTIGA" })],
+      faturas: [faturaBase({ status: "Pendente", descricao: "Assinatura Nutrindo em Casa - Plano Anual" })],
+    });
+    mp = mercadoPagoFalso({ ordens: ordemUpgrade(), assinaturas: { SUB_ANTIGA: { status: "authorized" } } });
+    await webhook.processarPedido(admin as never, cfg, "ORD1");
+    assert.equal(tabelas.profiles[0].plano, "anual");
+    assert.equal(tabelas.profiles[0].status_assinatura, "ATIVO");
+    assert.equal(tabelas.profiles[0].proxima_cobranca, somarMeses(hojeSP(), 12));
+    assert.equal(tabelas.profiles[0].gateway_assinatura_id, null);
+    assert.equal(cancelamentos().length, 1);
+  });
+
+  it("aviso repetido não refaz a troca nem cancela de novo", async () => {
+    const { admin, tabelas } = bancoFalso({
+      profiles: [perfilBase({ gateway_assinatura_id: "SUB_ANTIGA" })],
+      faturas: [faturaBase({ status: "Pendente" })],
+    });
+    mp = mercadoPagoFalso({ ordens: ordemUpgrade(), assinaturas: { SUB_ANTIGA: { status: "authorized" } } });
+    await webhook.processarPedido(admin as never, cfg, "ORD1");
+    const { proxima_cobranca: antes } = tabelas.profiles[0];
+    await webhook.processarPedido(admin as never, cfg, "ORD1");
+    assert.equal(tabelas.profiles[0].proxima_cobranca, antes);
+    assert.equal(cancelamentos().length, 1);
+  });
+
+  it("Pix que não foi pago (pendente ou expirado): o perfil continua Trimestral e a assinatura antiga não é tocada", async () => {
+    const { admin, tabelas } = bancoFalso({
+      profiles: [perfilBase({ gateway_assinatura_id: "SUB_ANTIGA" })],
+      faturas: [faturaBase({ status: "Pendente" })],
+    });
+    mp = mercadoPagoFalso({ ordens: ordemUpgrade({ status: "expired", status_detail: "expired" }), assinaturas: { SUB_ANTIGA: { status: "authorized" } } });
+    await webhook.processarPedido(admin as never, cfg, "ORD1");
+    assert.equal(tabelas.profiles[0].plano, "trimestral");
+    assert.equal(tabelas.profiles[0].gateway_assinatura_id, "SUB_ANTIGA");
+    assert.equal(cancelamentos().length, 0);
+  });
+});
+
 describe("Cobranças da assinatura no cartão", () => {
   const cobranca = (extra: Record<string, unknown> = {}) => ({ id: 77, preapproval_id: "SUB1", transaction_amount: 197, payment: { id: 555, status: "approved" }, ...extra });
   const assinatura = (valor = 210) => ({ status: "authorized", next_payment_date: "2027-03-19T12:00:00.000-03:00", auto_recurring: { transaction_amount: valor } });

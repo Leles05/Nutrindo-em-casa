@@ -231,3 +231,16 @@ describe("Pedido ainda processando no Mercado Pago", () => {
     assert.equal(pedidoEmProcessamento({ status: "canceled" }, true), false);
   });
 });
+
+describe("Referência de upgrade (Pix)", () => {
+  it("leva o plano de destino e é lida de volta; outras referências não são upgrade", async () => {
+    const { referenciaUpgrade, planoDoUpgrade } = await import("../src/lib/mpPayloads.ts");
+    const ref = referenciaUpgrade("anual", 123);
+    assert.equal(ref, "upgrade-anual-123");
+    assert.equal(planoDoUpgrade(ref), "anual");
+    assert.equal(planoDoUpgrade("compra-123"), null);
+    assert.equal(planoDoUpgrade("renovacao-123"), null);
+    assert.equal(planoDoUpgrade("upgrade-vitalicio-1"), null);
+    assert.equal(planoDoUpgrade(undefined), null);
+  });
+});

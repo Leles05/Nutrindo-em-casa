@@ -95,7 +95,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               Assinatura encerrada: você mantém apenas a consulta ao seu plano alimentar. As demais funcionalidades voltam com uma nova contratação.
             </span>
             <span className="flex items-center gap-3 font-bold">
-              <a href="/pagamento?origem=upgrade" className="underline">Contratar novamente</a>
+              <a href="/pagamento?origem=reativar" className="underline">Contratar novamente</a>
               <a href="/dashboard" className="underline">Voltar</a>
             </span>
           </div>

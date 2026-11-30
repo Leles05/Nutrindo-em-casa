@@ -100,6 +100,8 @@ function ConteudoCheckout() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const ehUpgrade = searchParams.get("origem") === "upgrade";
+  // Quem já foi cliente e voltou a contratar (assinatura encerrada): compra normal, só com os dados já preenchidos
+  const ehReativacao = searchParams.get("origem") === "reativar";
   const planoParam = searchParams.get("plano") as TipoPlano | null;
 
   const planoInicial: TipoPlano = ehUpgrade
@@ -149,9 +151,9 @@ function ConteudoCheckout() {
   const [errosCartao, setErrosCartao] = useState<ErrosCartao>({});
 
 
-  // Pré-preenche apenas quando for explicitamente rota de upgrade (?origem=upgrade)
+  // Pré-preenche apenas em rota explícita: upgrade (?origem=upgrade) ou nova contratação de quem já foi cliente (?origem=reativar)
   useEffect(() => {
-    if (ehUpgrade && typeof window !== "undefined") {
+    if ((ehUpgrade || ehReativacao) && typeof window !== "undefined") {
       const emailSalvo = localStorage.getItem("nutrindo_user_email") || "";
       const nomeSalvo = localStorage.getItem("nutrindo_user_nome") || "";
       if (emailSalvo) setClienteEmail(emailSalvo);
@@ -160,7 +162,7 @@ function ConteudoCheckout() {
         setCartaoNome(nomeSalvo.toUpperCase());
       }
     }
-  }, [ehUpgrade]);
+  }, [ehUpgrade, ehReativacao]);
 
   // Estado do Pix
   const [pixCarregando, setPixCarregando] = useState(false);

@@ -64,7 +64,7 @@ export default function TelaBloqueioAssinatura({
         {/* BOTÕES DE AÇÃO */}
         <div className="space-y-2 pt-1">
           <Link
-            href="/pagamento?origem=upgrade"
+            href="/pagamento?origem=reativar"
             className="w-full py-3.5 px-6 bg-[#4C6C54] hover:bg-[#3a5340] text-white font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 group cursor-pointer"
           >
             <span>Contratar Novamente</span>

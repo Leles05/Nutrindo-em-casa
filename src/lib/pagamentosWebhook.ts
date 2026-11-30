@@ -5,7 +5,7 @@ import { liberarAcessoPosPagamento } from "@/lib/acesso";
 import { enviarEmail, montarEmail } from "@/lib/email";
 import { urlDoSite } from "@/lib/acesso";
 import { MESES_DO_PLANO, ehPlano, hojeSP, somarMeses, type Plano } from "@/lib/planos";
-import { alinharValorAssinatura, cancelarAssinaturaMP, ehRenovacao } from "@/lib/mpPedidos";
+import { alinharValorAssinatura, cancelarAssinaturaMP, ehRenovacao, planoDoUpgrade } from "@/lib/mpPedidos";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- respostas JSON da API do Mercado Pago */
 
@@ -58,6 +58,35 @@ export async function processarPedido(admin: SupabaseClient, cfg: ConfigMP, orde
     .eq("email", fatura.user_email)
     .maybeSingle();
   if (!perfil) return `fatura ${novo} (sem perfil)`;
+
+  const planoUpgrade = planoDoUpgrade(ordem.external_reference);
+  if (novo === "Pago" && planoUpgrade) {
+    // Upgrade pago por Pix: só agora o plano novo vale (o checkout deixou o perfil como estava).
+    if (antes !== "Pago") {
+      const antigaId: string | null = perfil.gateway_assinatura_id || null;
+      await admin
+        .from("profiles")
+        .update({
+          plano: planoUpgrade,
+          status_assinatura: "ATIVO",
+          gateway_assinatura_id: null,
+          parcelas: 1,
+          proxima_cobranca: somarMeses(hojeSP(), MESES_DO_PLANO[planoUpgrade]),
+          renovacao_automatica: true,
+          renovacao_falhas: 0,
+          renovacao_ultima_tentativa: null,
+          renovacao_aviso_ciclo: null,
+          acesso_ate: null,
+        })
+        .eq("email", perfil.email);
+      // o perfil já não aponta para a assinatura antiga: o aviso do cancelamento dela é ignorado
+      if (antigaId) {
+        const ok = await cancelarAssinaturaMP(cfg, antigaId);
+        if (!ok) console.error("ATENÇÃO: upgrade pago, mas não foi possível cancelar a assinatura antiga", antigaId);
+      }
+    }
+    return "fatura Pago (upgrade)";
+  }
 
   if (novo === "Pago") {
     const plano = String(perfil.plano || "").toLowerCase();

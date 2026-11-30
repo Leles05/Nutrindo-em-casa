@@ -32,6 +32,20 @@ export function ehRenovacao(referencia: unknown): boolean {
   return typeof referencia === "string" && referencia.startsWith("renovacao-");
 }
 
+/**
+ * Upgrade pago por Pix: o pedido leva o plano de destino na referência ("upgrade-anual-123"), para o aviso de pagamento
+ * saber o que aplicar. O perfil só muda quando o dinheiro entra.
+ */
+export function referenciaUpgrade(plano: "mensal" | "trimestral" | "anual", marca: string | number = Date.now()) {
+  return `upgrade-${plano}-${String(marca).replace(/[^A-Za-z0-9]/g, "")}`;
+}
+
+export function planoDoUpgrade(referencia: unknown): "mensal" | "trimestral" | "anual" | null {
+  if (typeof referencia !== "string") return null;
+  const m = /^upgrade-(mensal|trimestral|anual)-/.exec(referencia);
+  return m ? (m[1] as "mensal" | "trimestral" | "anual") : null;
+}
+
 export function montarPedidoPix(o: { valor: number; comprador: Comprador; referencia: string; descricao: string; expiracao?: string }) {
   return {
     type: "online",

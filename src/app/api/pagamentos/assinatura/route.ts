@@ -20,6 +20,7 @@ import {
   montarPedidoPix,
   primeiraCobrancaDaAssinatura,
   referenciaExterna,
+  referenciaUpgrade,
   tokenCartaoValido,
   totalConfere,
 } from "@/lib/mpPedidos";
@@ -273,7 +274,7 @@ export async function POST(request: Request) {
       statusFatura = ass.pago ? "Pago" : "Pendente";
     } else {
       // ---- Pix ou cartão parcelado: pedido (Orders) ----
-      const referencia = referenciaExterna("compra");
+      const referencia = ehUpgrade ? referenciaUpgrade(plano) : referenciaExterna("compra");
       const corpoPedido =
         billingType === "PIX"
           ? montarPedidoPix({ valor: valorCobrado, comprador, referencia, descricao: descricaoBase })
@@ -328,33 +329,43 @@ export async function POST(request: Request) {
     }
 
     // ---------- 5. Persistência (se falhar, desfaz tudo) ----------
-    // Mantém ATIVO apenas se já estava ativo (upgrade) ou se o cartão confirmou agora; Pix aguarda o aviso do Mercado Pago.
-    const statusAssinatura = ehUpgrade || statusFatura === "Pago" ? "ATIVO" : "AGUARDANDO_PAGAMENTO";
-    const proxima = somarMeses(hoje, MESES_DO_PLANO[plano]);
-    const { error: perfilErr } = await admin.from("profiles").upsert(
-      {
-        email,
-        nome: perfilExistente?.nome || nome,
-        cpf,
-        telefone: celular,
-        plano,
-        status_assinatura: statusAssinatura,
-        gateway_assinatura_id: assinaturaId,
-        parcelas,
-        proxima_cobranca: proxima,
-        renovacao_automatica: true,
-        renovacao_falhas: 0,
-        renovacao_ultima_tentativa: null,
-        renovacao_aviso_ciclo: null,
-        acesso_ate: null,
-        notificacoes_email: perfilExistente?.notificacoes_email ?? true,
-      },
-      { onConflict: "email" }
-    );
-    if (perfilErr) {
-      console.error("Falha ao salvar perfil do checkout:", perfilErr.message);
+    // UPGRADE: o plano novo só vale com o dinheiro na conta. Cartão que não aprovou na hora é desfeito; no Pix o perfil
+    // e a assinatura antiga ficam como estão e o aviso de pagamento (pagamentosWebhook) conclui a troca.
+    const upgradePendente = ehUpgrade && statusFatura !== "Pago";
+    if (upgradePendente && billingType !== "PIX") {
       await desfazer();
-      return erro("Não foi possível concluir o cadastro. Nenhuma cobrança foi mantida. Tente novamente.", 500);
+      return erro("O pagamento ainda não foi aprovado pela operadora, então o upgrade não foi concluído e nada foi cobrado. Tente novamente ou use o Pix.", 402);
+    }
+
+    // Só fica ATIVO se o pagamento foi confirmado agora; o Pix aguarda o aviso do Mercado Pago.
+    const statusAssinatura = statusFatura === "Pago" ? "ATIVO" : "AGUARDANDO_PAGAMENTO";
+    const proxima = somarMeses(hoje, MESES_DO_PLANO[plano]);
+    if (!upgradePendente) {
+      const { error: perfilErr } = await admin.from("profiles").upsert(
+        {
+          email,
+          nome: perfilExistente?.nome || nome,
+          cpf,
+          telefone: celular,
+          plano,
+          status_assinatura: statusAssinatura,
+          gateway_assinatura_id: assinaturaId,
+          parcelas,
+          proxima_cobranca: proxima,
+          renovacao_automatica: true,
+          renovacao_falhas: 0,
+          renovacao_ultima_tentativa: null,
+          renovacao_aviso_ciclo: null,
+          acesso_ate: null,
+          notificacoes_email: perfilExistente?.notificacoes_email ?? true,
+        },
+        { onConflict: "email" }
+      );
+      if (perfilErr) {
+        console.error("Falha ao salvar perfil do checkout:", perfilErr.message);
+        await desfazer();
+        return erro("Não foi possível concluir o cadastro. Nenhuma cobrança foi mantida. Tente novamente.", 500);
+      }
     }
 
     const aceiteOk = await registrarAceite(admin, {
@@ -385,7 +396,8 @@ export async function POST(request: Request) {
     if (faturaErr) console.error("Falha ao salvar fatura:", faturaErr.message); // o aviso do Mercado Pago recria a fatura
 
     // Upgrade: encerra a assinatura anterior (o perfil já aponta para a nova) para não cobrar em duplicidade
-    const antigaId: string | null = assinaturaAntigaId || perfilExistente?.gateway_assinatura_id || null;
+    // (upgrade pendente no Pix: a antiga continua valendo até o pagamento ser confirmado)
+    const antigaId: string | null = upgradePendente ? null : assinaturaAntigaId || perfilExistente?.gateway_assinatura_id || null;
     if (antigaId && antigaId !== assinaturaId) {
       const ok = await cancelarAssinaturaMP(cfg, antigaId);
       if (!ok) console.error("ATENÇÃO: não foi possível cancelar a assinatura antiga", antigaId);

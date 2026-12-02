@@ -32,7 +32,7 @@ const SECOES: Secao[] = [
       "Anamnese clínica digital com avaliação de 56 parâmetros comportamentais e sensoriais;",
       "Consultas online individuais de acolhimento e retorno com a Dra. Laís Leles;",
       "Diário da Escada do Comer, devolutivas clínicas semanais e metas alimentares personalizadas;",
-      "Módulo de Prato Seguro, receitas sensoriais, videoaulas e materiais educativos.",
+      "Plano alimentar individualizado, receitas sensoriais, videoaulas e materiais educativos.",
     ],
   },
   {
@@ -76,13 +76,13 @@ const SECOES: Secao[] = [
     destaque: true,
     paragrafos: [
       "Em respeito ao art. 49 do Código de Defesa do Consumidor, você tem 7 dias a partir da confirmação do pagamento para desistir da contratação, com devolução de 100% do valor pago, sem burocracia.",
-      "Para solicitar, escreva para contato@nutrindoemcasa.com.br ou use o suporte da plataforma. Respondemos ao seu pedido em até 48 horas úteis. O estorno é feito pelo mesmo meio de pagamento, pela plataforma do Mercado Pago; o prazo para o valor aparecer na fatura ou na conta depende da operadora do cartão ou do banco.",
+      "Para solicitar, escreva para metodonutrindoemcasa@gmail.com ou use o suporte da plataforma. Respondemos ao seu pedido em até 48 horas úteis. O estorno é feito pelo mesmo meio de pagamento, pela plataforma do Mercado Pago; o prazo para o valor aparecer na fatura ou na conta depende da operadora do cartão ou do banco.",
     ],
   },
   {
     titulo: "6. Cancelamento e mudança de plano",
     paragrafos: [
-      "Você pode cancelar a renovação automática a qualquer momento, sem multa ou taxa de rescisão, em Configurações > Assinatura, ou pelo e-mail contato@nutrindoemcasa.com.br. O acesso continua até o último dia do período já pago.",
+      "Você pode cancelar a renovação automática a qualquer momento, sem multa ou taxa de rescisão, em Configurações > Assinatura, ou pelo e-mail metodonutrindoemcasa@gmail.com. O acesso continua até o último dia do período já pago.",
     ],
     itens: [
       "O cancelamento interrompe as renovações futuras. Valores já pagos, inclusive parcelas que ainda constem na fatura do seu cartão, não são devolvidos fora do prazo de garantia de 7 dias, pois o ciclo contratado permanece disponível até o fim;",
@@ -112,7 +112,7 @@ const SECOES: Secao[] = [
     itens: [
       "O agendamento da 1ª consulta fica disponível após o envio da anamnese, e as consultas de retorno seguem o intervalo previsto no seu plano;",
       "Os horários mostrados na plataforma acompanham a agenda da Dra. Laís. Ao marcar, você recebe um convite do Google Agenda, com o link da sala do Google Meet, no e-mail da sua conta;",
-      "É possível reagendar sem custo, com antecedência mínima de 24 horas, solicitando pelo e-mail contato@nutrindoemcasa.com.br;",
+      "É possível reagendar sem custo, com antecedência mínima de 24 horas, solicitando pelo e-mail metodonutrindoemcasa@gmail.com;",
       "Há tolerância de 15 minutos de atraso. É indispensável a participação de ao menos um dos responsáveis pela alimentação da criança.",
     ],
   },
@@ -166,7 +166,7 @@ const SECOES: Secao[] = [
     titulo: "16. Contato",
     paragrafos: [
       "Fornecedor do serviço: LAIS VIEIRA DE LIMA LELES LTDA (nome fantasia: Nutricionista Laís Leles), CNPJ 65.024.114/0001-17, com sede na Rua Dom Pedro I, nº 1013, Cond. Green Valley, bairro Água Verde, Curitiba/PR, CEP 80620-130.",
-      "Dúvidas, solicitações de cancelamento, reembolso ou exercício de direitos sobre dados: contato@nutrindoemcasa.com.br. Responsável técnica e encarregada de dados: Dra. Laís Leles (CRN-8 18878). Atendimento online para todo o Brasil.",
+      "Dúvidas, solicitações de cancelamento, reembolso ou exercício de direitos sobre dados: metodonutrindoemcasa@gmail.com. Responsável técnica e encarregada de dados: Dra. Laís Leles (CRN-8 18878). Atendimento online para todo o Brasil.",
     ],
   },
 ];

@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       const ok = await cancelarAssinaturaMP(cfg, perfil.gateway_assinatura_id);
       if (!ok) {
         return NextResponse.json(
-          { success: false, message: "Não foi possível cancelar agora. Tente novamente em instantes ou escreva para contato@nutrindoemcasa.com.br." },
+          { success: false, message: "Não foi possível cancelar agora. Tente novamente em instantes ou escreva para metodonutrindoemcasa@gmail.com." },
           { status: 502 }
         );
       }

@@ -15,6 +15,7 @@ export async function enviarEmail(opts: { para: string; assunto: string; html: s
       headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.RESEND_FROM_EMAIL || "Nutrindo em Casa <contato@nutrindoemcasa.com.br>",
+        reply_to: "metodonutrindoemcasa@gmail.com", // as respostas dos clientes chegam na caixa da nutricionista
         to: [opts.para],
         subject: opts.assunto,
         html: opts.html,

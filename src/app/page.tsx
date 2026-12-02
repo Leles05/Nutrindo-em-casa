@@ -61,23 +61,23 @@ export default function PaginaInicialLanding() {
   const depoimentos = [
     {
       nome: "Mariana S.",
-      parentesco: "mãe do Pedro (3 anos)",
+      parentesco: "mãe do P.S. 3 anos",
       foto: "MS",
       cor: "from-[#4C6C54] to-[#689373]",
       texto:
-        "O Pedro só aceitava biscoito e macarrão puro. Em 4 semanas de aplicação das técnicas da Dra. Laís, conseguimos colocar brócolis no prato de apoio sem choro! As refeições voltaram a ser um momento de paz na nossa casa."
+        "Meu filho só aceitava biscoito e macarrão puro. Em 4 semanas de aplicação das técnicas da Dra. Laís, conseguimos colocar brócolis no prato de apoio sem choro! As refeições voltaram a ser um momento de paz na nossa casa."
     },
     {
       nome: "Rodrigo M.",
-      parentesco: "pai da Júlia (5 anos)",
+      parentesco: "pai da J.M. 5 anos",
       foto: "RM",
       cor: "from-[#EB6D57] to-[#f29382]",
       texto:
-        "A anamnese abriu meus olhos sobre as texturas que incomodavam a Júlia. O diário alimentar nos dá clareza diária de pequenas conquistas. Não é milagre, é método e paciência orientada."
+        "A anamnese abriu meus olhos sobre as texturas que incomodavam minha filha. O diário alimentar nos dá clareza diária de pequenas conquistas. Não é milagre, é método e paciência orientada."
     },
     {
       nome: "Camila V.",
-      parentesco: "mãe do Lucas (2 anos)",
+      parentesco: "mãe do L.V. 2 anos",
       foto: "CV",
       cor: "from-emerald-600 to-teal-700",
       texto:
@@ -234,7 +234,7 @@ export default function PaginaInicialLanding() {
                     PL
                   </div>
                   <div>
-                    <strong className="text-xs font-extrabold text-slate-800 block">Pedro Lima (3 anos)</strong>
+                    <strong className="text-xs font-extrabold text-slate-800 block">P.L. • 3 anos</strong>
                     <span className="text-[10px] text-emerald-700 font-bold">12 novos alimentos aceitos</span>
                   </div>
                 </div>
@@ -289,7 +289,7 @@ export default function PaginaInicialLanding() {
               <div className="pt-2 text-xs text-slate-600 italic bg-amber-50/70 p-3 rounded-xl border border-amber-200/60 flex items-start gap-2">
                 <span className="text-amber-500 font-serif text-lg leading-none">“</span>
                 <span className="text-[11px] leading-relaxed">
-                  Depois de meses de angústia nas refeições, em 3 semanas com o método o Pedro experimentou brócolis e cenoura pela primeira vez sem choro!
+                  Depois de meses de angústia nas refeições, em 3 semanas com o método meu filho experimentou brócolis e cenoura pela primeira vez sem choro!
                 </span>
               </div>
             </div>

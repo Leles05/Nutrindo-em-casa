@@ -84,7 +84,7 @@ O que precisa estar combinado e escrito antes de ter clientes de verdade.
 - [ ] **Acompanhar o e-mail de contestações de cartão do Mercado Pago (a nutricionista, com a ajuda do irmão do Lucas) e responder no prazo do painel** _(Bloqueia o lançamento · Nutri)_
 - [ ] **E-mail transacional pronto: domínio verificado no Resend (SPF e DKIM) e SMTP próprio no Supabase para o e-mail de convite** _(Bloqueia o lançamento · Ambos)_
   O envio padrão do Supabase tem limites baixos e pode falhar em dias de muitas vendas.
-- [ ] **Responder o contato@nutrindoemcasa.com.br dentro da regra de 48 horas úteis (a garantia é de 7 dias)** _(Bloqueia o lançamento · Nutri)_
+- [ ] **Responder o metodonutrindoemcasa@gmail.com dentro da regra de 48 horas úteis (a garantia é de 7 dias)** _(Bloqueia o lançamento · Nutri)_
 - [ ] **Rotina semanal: Vercel > Logs (procure "ATENÇÃO") e Mercado Pago > Webhooks > entregas** _(Recomendado · Lucas)_
 - [ ] **Plano de emergência: para pausar vendas, remova MERCADOPAGO_ACCESS_TOKEN na Vercel e faça deploy; o site avisa que o pagamento está indisponível e não cobra ninguém** _(Recomendado · Lucas)_
 - [ ] **Backup semanal do banco (o Supabase gratuito não tem backup): node scripts/backup_banco.mjs** _(Bloqueia o lançamento · Lucas)_

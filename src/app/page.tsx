@@ -693,12 +693,11 @@ export default function PaginaInicialLanding() {
                     <span className="text-3xl font-black text-slate-900">{formatarReais(PLANOS.trimestral.valor / 3)}</span>
                     <span className="text-xs text-slate-500">/mês no Pix</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-0.5">
-                    <span className="text-[11px] text-slate-500">{formatarReais(PLANOS.trimestral.valor)} por trimestre no Pix · ou {formatarReais(PLANOS.trimestral.valorCartao)} no cartão</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 whitespace-nowrap">
-                      <strong className="font-extrabold">10% OFF</strong> em cima do mensal
-                    </span>
-                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">(total {formatarReais(PLANOS.trimestral.valor)} à vista)</p>
+                  <p className="text-[11px] text-slate-500 mt-1">Ou <strong className="text-slate-700">{formatarReais(PLANOS.trimestral.valorCartao)}</strong> no cartão de crédito.</p>
+                  <span className="inline-block mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 whitespace-nowrap">
+                    10% OFF
+                  </span>
                 </div>
 
                 <ul className="space-y-2 text-xs text-slate-700 pt-2 border-t border-slate-100">
@@ -746,12 +745,12 @@ export default function PaginaInicialLanding() {
                     <span className="text-3xl font-black text-slate-900">{formatarReais(PLANOS.anual.valor / 12)}</span>
                     <span className="text-xs text-slate-500">/mês no Pix</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-0.5">
-                    <span className="text-[11px] text-slate-500">{formatarReais(PLANOS.anual.valor)} ao ano no Pix · ou {formatarReais(PLANOS.anual.valorCartao)} no cartão (até 12x)</span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 whitespace-nowrap">
-                      <strong className="font-extrabold">15% OFF</strong> em cima do mensal
-                    </span>
-                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">(total {formatarReais(PLANOS.anual.valor)} à vista)</p>
+                  <p className="text-[11px] text-slate-500 mt-1">Ou até 12x* no cartão de crédito (<strong className="text-slate-700">{formatarReais(PLANOS.anual.valorCartao)}</strong>).</p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">* Parcelamento sujeito aos juros da operadora.</p>
+                  <span className="inline-block mt-2 text-[11px] font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 whitespace-nowrap">
+                    15% OFF
+                  </span>
                 </div>
 
                 <ul className="space-y-2 text-xs text-slate-700 pt-2 border-t border-slate-100">

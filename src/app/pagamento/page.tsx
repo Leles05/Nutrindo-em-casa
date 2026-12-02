@@ -1050,14 +1050,13 @@ function ConteudoCheckout() {
                     <span className="text-xs font-semibold text-slate-500">/mês no Pix</span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1">
-                    <span className="text-xs text-slate-500 font-medium">
-                      {formatarReais(PLANOS.trimestral.valor)} a cada 3 meses no Pix · ou <strong className="text-slate-700">{formatarReais(PLANOS.trimestral.valorCartao)}</strong> no cartão
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 whitespace-nowrap">
-                      <strong className="font-extrabold">10% OFF</strong> em cima do mensal
-                    </span>
-                  </div>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">(total {formatarReais(PLANOS.trimestral.valor)} à vista)</p>
+                  <p className="text-xs text-slate-500 font-medium mt-1">
+                    Ou <strong className="text-slate-700">{formatarReais(PLANOS.trimestral.valorCartao)}</strong> no cartão de crédito.
+                  </p>
+                  <span className="inline-block mt-2 text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 whitespace-nowrap">
+                    10% OFF
+                  </span>
                 </div>
 
                 <ul className="space-y-2.5 my-4 pt-3 border-t border-slate-100">
@@ -1143,14 +1142,14 @@ function ConteudoCheckout() {
                     <span className="text-xs font-semibold text-slate-500">/mês no Pix</span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1">
-                    <span className="text-xs text-slate-500 font-medium">
-                      {formatarReais(PLANOS.anual.valor)} ao ano no Pix · ou <strong className="text-slate-700">{formatarReais(PLANOS.anual.valorCartao)}</strong> no cartão
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 whitespace-nowrap">
-                      <strong className="font-extrabold">15% OFF</strong> em cima do mensal
-                    </span>
-                  </div>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">(total {formatarReais(PLANOS.anual.valor)} à vista)</p>
+                  <p className="text-xs text-slate-500 font-medium mt-1">
+                    Ou até 12x* no cartão de crédito (<strong className="text-slate-700">{formatarReais(PLANOS.anual.valorCartao)}</strong>).
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">* Parcelamento sujeito aos juros da operadora.</p>
+                  <span className="inline-block mt-2 text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 whitespace-nowrap">
+                    15% OFF
+                  </span>
                 </div>
 
                 <ul className="space-y-2.5 my-4 pt-3 border-t border-slate-100">

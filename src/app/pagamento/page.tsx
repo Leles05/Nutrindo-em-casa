@@ -1939,7 +1939,7 @@ function ConteudoCheckout() {
                 <div>
                   <strong className="text-slate-800 block text-xs">Privacidade e Proteção LGPD</strong>
                   <span className="text-slate-500 text-[11px] leading-relaxed block">
-                    As informações clínicas e nutricionais do seu filho nunca são compartilhadas com terceiros. Consulte nossa{" "}
+                    As informações clínicas e nutricionais do seu filho são usadas só pela nutricionista e pela equipe autorizada, sem venda nem publicidade. Consulte nossa{" "}
                     <Link href="/privacidade" target="_blank" className="text-[#4C6C54] font-bold underline hover:text-[#3a5340]">
                       Política de Privacidade
                     </Link>{" "}

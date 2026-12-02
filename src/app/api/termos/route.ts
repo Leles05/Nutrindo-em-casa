@@ -32,8 +32,8 @@ export async function GET(request: Request) {
 }
 
 /**
- * POST: registra o aceite. Exige os DOIS consentimentos marcados e a versão vigente
- * (impede aceitar um texto antigo ou "de mentira" por chamada manual sem as caixas).
+ * POST: registra o aceite. Exige os QUATRO documentos marcados (termos, privacidade, TCLE e consentimento da criança)
+ * e a versão vigente (impede aceitar um texto antigo ou "de mentira" por chamada manual sem as caixas).
  */
 export async function POST(request: Request) {
   try {
@@ -47,9 +47,10 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => ({}));
-    if (body?.aceiteTermos !== true || body?.consentimentoSaude !== true) {
+    const a = body?.aceites;
+    if (!a || a.termos !== true || a.privacidade !== true || a.tcle !== true || a.consentimento !== true) {
       return NextResponse.json(
-        { success: false, message: "Para continuar é preciso aceitar os Termos de Uso e autorizar o tratamento dos dados de saúde." },
+        { success: false, message: "Para continuar é preciso ler e concordar com todos os documentos obrigatórios." },
         { status: 400 }
       );
     }
@@ -64,6 +65,7 @@ export async function POST(request: Request) {
       email: ctx.email,
       versao: TERMOS_VERSAO,
       consentimentoSaude: true,
+      tcleTelenutricao: true,
       renovacaoAutomatica: true,
       origem: "app",
       ip: ipDaRequisicao(request),

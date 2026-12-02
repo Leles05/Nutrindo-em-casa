@@ -3,26 +3,27 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, FileText, Loader2, ShieldCheck } from "lucide-react";
+import { Check, ExternalLink, Loader2 } from "lucide-react";
+import { DOCUMENTOS_ACEITE, type IdDocumento } from "@/lib/documentosLegais";
 import { encerrarSessao } from "@/hooks/useAuthGuard";
 
 // Páginas abertas ao público: a janela de aceite só aparece para quem está logado
-const ROTAS_PUBLICAS = ["/login", "/termos", "/privacidade", "/pagamento", "/criar-senha", "/esqueci-senha", "/redefinir-senha", "/auth"];
+const ROTAS_PUBLICAS = ["/login", "/termos", "/privacidade", "/tcle-telenutricao", "/consentimento-dados", "/pagamento", "/criar-senha", "/esqueci-senha", "/redefinir-senha", "/auth"];
 
 function ehRotaPublica(caminho: string) {
   return caminho === "/" || ROTAS_PUBLICAS.some((r) => caminho === r || caminho.startsWith(r + "/"));
 }
 
 /**
- * Janela de aceite OBRIGATÓRIO dos Termos de Uso e do consentimento LGPD.
- * Aparece por cima de todo o sistema assim que o cliente entra (e de novo sempre que a versão dos termos mudar).
- * Só fecha depois do aceite registrado no servidor; a única outra saída é sair da conta.
+ * Tela de boas-vindas com o aceite OBRIGATÓRIO dos quatro documentos (Termos de Uso e Contratação, Política de Privacidade,
+ * TCLE de Telenutrição e Consentimento para dados da criança).
+ * Aparece por cima de todo o sistema assim que o cliente entra (e de novo sempre que a versão dos documentos mudar).
+ * Só fecha depois de TODAS as caixas marcadas e do aceite registrado no servidor; a única outra saída é sair da conta.
  */
 export default function TermosGate() {
   const caminho = usePathname();
   const [versao, setVersao] = useState<string | null>(null);
-  const [aceiteTermos, setAceiteTermos] = useState(false);
-  const [aceiteSaude, setAceiteSaude] = useState(false);
+  const [marcados, setMarcados] = useState<Record<IdDocumento, boolean>>({ termos: false, privacidade: false, tcle: false, consentimento: false });
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -59,14 +60,19 @@ export default function TermosGate() {
 
   if (!versao) return null;
 
+  const todosMarcados = DOCUMENTOS_ACEITE.every((d) => marcados[d.id]);
+
+  const alternar = (id: IdDocumento) => setMarcados((m) => ({ ...m, [id]: !m[id] }));
+
   const aceitar = async () => {
+    if (!todosMarcados) return;
     setErro("");
     setEnviando(true);
     try {
       const res = await fetch("/api/termos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ versao, aceiteTermos: true, consentimentoSaude: true }),
+        body: JSON.stringify({ versao, aceites: marcados }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
@@ -74,8 +80,7 @@ export default function TermosGate() {
         return;
       }
       setVersao(null);
-      setAceiteTermos(false);
-      setAceiteSaude(false);
+      setMarcados({ termos: false, privacidade: false, tcle: false, consentimento: false });
     } catch {
       setErro("Falha de conexão. Verifique sua internet e tente novamente.");
     } finally {
@@ -90,93 +95,67 @@ export default function TermosGate() {
       aria-labelledby="termos-titulo"
       className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6"
     >
-      <div className="w-full max-w-xl max-h-[94vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8 space-y-5">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-[#4C6C54]/10 flex items-center justify-center">
-            <FileText className="h-6 w-6 text-[#4C6C54]" />
-          </div>
-          <h2 id="termos-titulo" className="text-xl sm:text-2xl font-black text-[#3D5A45]">
-            Antes de continuar
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-            Para usar o Nutrindo em Casa precisamos do seu aceite dos Termos de Uso e da autorização para tratar os dados do seu filho(a).
-          </p>
-        </div>
+      <div className="w-full max-w-xl max-h-[94vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-8">
+        <h2 id="termos-titulo" className="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Bem-vindo(a) ao Nutrindo em Casa! 💛
+        </h2>
+        <p className="mt-3 text-sm text-slate-500 leading-relaxed">
+          Antes de começar, precisamos que você leia e confirme alguns documentos importantes para a utilização da plataforma e o acompanhamento nutricional.
+        </p>
 
-        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-          <p className="font-bold text-slate-800 flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-[#4C6C54]" /> Os pontos principais
-          </p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>
-              <strong>Renovação automática:</strong> ao fim do período do plano, a assinatura no cartão à vista é renovada no mesmo cartão; no Pix e no parcelado, enviamos o link de pagamento por e-mail. Em todos os casos, com aviso 7 dias antes.
-              Você cancela quando quiser em Configurações, sem multa, e mantém o acesso até o fim do período pago.
-            </li>
-            <li>
-              <strong>Garantia de 7 dias:</strong> devolução integral do valor se você desistir nesse prazo, a partir da confirmação do pagamento.
-            </li>
-            <li>
-              <strong>Dados do seu filho(a):</strong> informações de saúde e alimentares são sigilosas, usadas apenas pela Dra. Laís Leles e equipe
-              autorizada para o acompanhamento nutricional, e nunca vendidas ou compartilhadas para publicidade.
-            </li>
-            <li>
-              <strong>Não substitui o pediatra:</strong> o método não trata emergências nem substitui o acompanhamento médico.
-            </li>
-          </ul>
-          <p className="pt-1">
-            Leia na íntegra:{" "}
-            <Link href="/termos" target="_blank" className="font-bold text-[#4C6C54] underline">
-              Termos de Uso
-            </Link>{" "}
-            e{" "}
-            <Link href="/privacidade" target="_blank" className="font-bold text-[#4C6C54] underline">
-              Política de Privacidade
-            </Link>{" "}
-            (versão {versao}).
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          <label className="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-[#4C6C54]/50 cursor-pointer transition-colors">
-            <input
-              type="checkbox"
-              checked={aceiteTermos}
-              onChange={(e) => setAceiteTermos(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#4C6C54] cursor-pointer"
-            />
-            <span className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-              Li e aceito os <strong>Termos de Uso</strong> e a <strong>Política de Privacidade</strong>, incluindo a{" "}
-              <strong>renovação automática</strong> da assinatura.
-            </span>
-          </label>
-
-          <label className="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-[#4C6C54]/50 cursor-pointer transition-colors">
-            <input
-              type="checkbox"
-              checked={aceiteSaude}
-              onChange={(e) => setAceiteSaude(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#4C6C54] cursor-pointer"
-            />
-            <span className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-              Declaro ser <strong>pai, mãe ou responsável legal</strong> da criança e <strong>autorizo, de forma específica e destacada</strong>, o
-              tratamento dos dados de saúde e alimentares dela para o acompanhamento nutricional (LGPD, arts. 11 e 14). Posso revogar essa
-              autorização a qualquer momento.
-            </span>
-          </label>
+        <div className="mt-5">
+          {DOCUMENTOS_ACEITE.map((d, i) => (
+            <div key={d.id} className={`py-4 ${i > 0 ? "border-t border-slate-200" : ""}`}>
+              <div className="flex items-start gap-3">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={marcados[d.id]}
+                  aria-labelledby={`aceite-${d.id}`}
+                  onClick={() => alternar(d.id)}
+                  className={`mt-1 h-6 w-6 shrink-0 rounded-full border-2 flex items-center justify-center transition-colors cursor-pointer ${
+                    marcados[d.id] ? "bg-[#4C6C54] border-[#4C6C54] text-white" : "bg-white border-slate-300 hover:border-[#4C6C54]"
+                  }`}
+                >
+                  {marcados[d.id] && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                </button>
+                <div className="flex-1 min-w-0">
+                  <p
+                    id={`aceite-${d.id}`}
+                    onClick={() => alternar(d.id)}
+                    className="text-[15px] sm:text-base font-extrabold text-slate-900 leading-snug cursor-pointer"
+                  >
+                    Li e concordo com {d.frase}.
+                  </p>
+                  <p className="mt-1 text-xs sm:text-[13px] text-slate-500 leading-relaxed">{d.descricao}</p>
+                  <div className="mt-2 text-right">
+                    <Link
+                      href={d.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] text-slate-700 underline underline-offset-2 hover:text-[#3D5A45]"
+                    >
+                      Visualizar documento <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {erro && (
-          <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 text-center" role="alert">
+          <p className="mb-3 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 text-center" role="alert">
             {erro}
           </p>
         )}
 
-        <div className="space-y-2">
+        <div className="border-t border-slate-200 pt-5 space-y-2">
           <button
             type="button"
             onClick={aceitar}
-            disabled={!aceiteTermos || !aceiteSaude || enviando}
-            className="w-full h-12 rounded-2xl bg-[#4C6C54] hover:bg-[#3a5340] disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            disabled={!todosMarcados || enviando}
+            className="w-full h-12 rounded-full bg-[#4C6C54] hover:bg-[#3a5340] disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             {enviando ? (
               <>
@@ -184,12 +163,12 @@ export default function TermosGate() {
                 <span>Registrando...</span>
               </>
             ) : (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Aceitar e continuar</span>
-              </>
+              <span>Confirmar e continuar</span>
             )}
           </button>
+          <p className="text-center text-xs sm:text-[13px] text-slate-500 leading-relaxed">
+            É necessário confirmar a leitura e concordância dos documentos obrigatórios. Versão {versao}.
+          </p>
           <button
             type="button"
             onClick={() => encerrarSessao()}

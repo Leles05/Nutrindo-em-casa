@@ -851,7 +851,7 @@ export default function PaginaInicialLanding() {
           </div>
 
           <p className="text-center text-[10px] sm:text-[11px] text-slate-400 leading-relaxed">
-            LAIS VIEIRA DE LIMA LELES LTDA • CNPJ 65.024.114/0001-17 • Rua Dom Pedro I, 1013, apto 401, Água Verde, Curitiba/PR • Responsável técnica: Dra. Laís Leles (CRN-8 18878)
+            LAIS VIEIRA DE LIMA LELES LTDA • CNPJ 65.024.114/0001-17 • Rua Dom Pedro I, 1013, Água Verde, Curitiba/PR • Responsável técnica: Dra. Laís Leles (CRN-8 18878)
           </p>
 
         </div>

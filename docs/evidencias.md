@@ -10,6 +10,7 @@
 | 02 | Protótipo estrutural em HTML semântico | Seção "Entrega - Etapa 02" do [`../README.md`](../README.md) | Páginas criadas e decisões de estrutura no README | `etapa-02` |
 | 03 | Interface responsiva com CSS | [`etapa-03.md`](etapa-03.md) | [`evidencias/etapa-03/`](evidencias/etapa-03/) — 9 capturas (3 telas × 3 tamanhos) | `etapa-03` |
 | 04 | Interatividade com JavaScript | [`etapa-04.md`](etapa-04.md) | [`evidencias/etapa-04/`](evidencias/etapa-04/) — 14 capturas e [`../tests/etapa-04.test.ts`](../tests/etapa-04.test.ts) — 14 testes | `etapa-04` |
+| 05 | Modularização e comunicação assíncrona | [`etapa-05.md`](etapa-05.md) | [`evidencias/etapa-05/`](evidencias/etapa-05/) — respostas da API, estados da tela e [`../tests/apiClient.test.ts`](../tests/apiClient.test.ts) — 15 testes | `etapa-05` |
 
 Documentos de apoio: [`arquitetura.md`](arquitetura.md) (como o sistema é construído e por quê).
 
@@ -45,6 +46,17 @@ Pasta: [`evidencias/etapa-03/`](evidencias/etapa-03/). Detalhes de breakpoints e
 | [`14-pagamento-validacao-cartao.jpg`](evidencias/etapa-04/14-pagamento-validacao-cartao.jpg) | Validação do cartão campo a campo |
 
 A relação requisito → arquivo → evidência está na matriz de [`etapa-04.md`](etapa-04.md#3-matriz-de-evidências).
+
+## 3.1 Etapa 05 — comunicação assíncrona
+
+| Arquivo | O que comprova |
+|---|---|
+| [`consulta-cupom-inexistente.txt`](evidencias/etapa-05/consulta-cupom-inexistente.txt) | Consulta real à API com resposta de erro em JSON (404) |
+| [`checkout-cupom-estados.txt`](evidencias/etapa-05/checkout-cupom-estados.txt) | Tela do checkout em erro do servidor, erro de comunicação e carregamento |
+| [`painel-cupons-validacao.txt`](evidencias/etapa-05/painel-cupons-validacao.txt) | Painel da nutricionista: lista, sucesso, erro do servidor, erro de rede, "Tentar novamente" e exclusão |
+| [`testes-cliente-api.txt`](evidencias/etapa-05/testes-cliente-api.txt) | 15 testes do cliente de API aprovados |
+
+A relação requisito → arquivo → evidência está na matriz de [`etapa-05.md`](etapa-05.md#3-matriz-de-evidências).
 
 ## 4. Como reproduzir
 

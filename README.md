@@ -22,7 +22,7 @@ npm test                     # testes automatizados das regras de validação e 
 Requisitos: Node.js 22.18 ou superior (testado com 24).
 
 ## Funcionalidades Planejadas (Escopo Total)
-*Atenção: O projeto encontra-se em desenvolvimento (Etapa 04). As funcionalidades abaixo representam o escopo total planejado para a entrega final.*
+*Atenção: O projeto encontra-se em desenvolvimento (Etapa 05). As funcionalidades abaixo representam o escopo total planejado para a entrega final.*
 * **Módulo de Autenticação:** Login seguro, recuperação e redefinição de senha.
 * **Coleta de Anamnese:** Formulário clínico para triagem do paciente.
 * **Agendamento Integrado:** Interface de calendário para visualização e marcação de consultas.
@@ -40,6 +40,7 @@ Requisitos: Node.js 22.18 ou superior (testado com 24).
 * `docs/evidencias.md`: índice das evidências de cada etapa.
 * `docs/etapa-03.md`: relatório da interface responsiva, com as evidências em `docs/evidencias/etapa-03/`.
 * `docs/etapa-04.md`: funcionalidades interativas, matriz de evidências e testes, com as evidências em `docs/evidencias/etapa-04/`.
+* `docs/etapa-05.md`: modularização do front-end e comunicação assíncrona (consulta, submissão, carregamento, sucesso e erro), com as evidências em `docs/evidencias/etapa-05/`.
 
 ---
 
@@ -77,3 +78,9 @@ O projeto foi desenvolvido garantindo alta acessibilidade (a11y) e semântica we
 * **Funcionalidades interativas:** Diário Alimentar (filtros combinados, busca e autocomplete), Anamnese (validação campo a campo e rascunho automático), Pagamento (máscaras, validação do cartão, cupom e total) e Calendário (datas e horários livres).
 * **Testes:** `npm test` executa `tests/etapa-04.test.ts` (regras de validação e cálculo).
 * **Relatório:** `docs/etapa-04.md` (como executar e testar, matriz de evidências, validações e situações inválidas), com as capturas em `docs/evidencias/etapa-04/`.
+
+## Entrega - Etapa 05 (Modularização e Comunicação Assíncrona)
+* **Módulos:** `src/lib/apiClient.ts` (Fetch API com timeout e erros padronizados), `src/lib/cuponsClient.ts` (operações do recurso cupom) e `src/hooks/useCupons.ts` (estado da tela). As telas deixaram de montar requisições.
+* **Demonstração:** consulta (lista de cupons e validação no checkout), submissão (cadastrar, ativar/desativar e excluir), e tratamento de carregamento, sucesso e erro (internet caída, demora, recusa do servidor).
+* **Testes:** `npm test` executa `tests/apiClient.test.ts` (15 casos da comunicação com a API).
+* **Relatório:** `docs/etapa-05.md` (módulos, matriz de evidências e como testar), com as evidências em `docs/evidencias/etapa-05/`.

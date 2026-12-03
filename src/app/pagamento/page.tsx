@@ -7,6 +7,8 @@ import Image from "next/image";
 import Script from "next/script";
 import { formatarReais, PARCELAS_PERMITIDAS, PLANOS } from "@/lib/planos";
 import { TERMOS_VERSAO } from "@/lib/termos";
+import { mensagemDoErro } from "@/lib/apiClient";
+import { consultarCupomDoCheckout } from "@/lib/cuponsClient";
 import {
   ShieldCheck, Lock, CheckCircle2, Copy, Check, CreditCard,
   QrCode, ArrowLeft, Sparkles, AlertCircle, ChevronRight,
@@ -284,21 +286,12 @@ function ConteudoCheckout() {
 
     setCupomCarregando(true);
     try {
-      const res = await fetch(`/api/cupons?codigo=${encodeURIComponent(codigoLimpo)}`);
-      const data = await res.json();
-
-      if (res.ok && data.success && data.cupom) {
-        setCupomAplicado({
-          codigo: data.cupom.codigo,
-          descontoPercent: Number(data.cupom.percentual),
-        });
-        setCupomErro("");
-      } else {
-        // só o servidor decide se o cupom existe (o desconto mostrado aqui é o mesmo que será cobrado)
-        setCupomErro(data.message || "Cupom inválido ou expirado.");
-      }
-    } catch {
-      setCupomErro("Erro ao verificar cupom. Tente novamente.");
+      // só o servidor decide se o cupom existe (o desconto mostrado aqui é o mesmo que será cobrado)
+      const cupom = await consultarCupomDoCheckout(codigoLimpo);
+      setCupomAplicado({ codigo: cupom.codigo, descontoPercent: cupom.percentual });
+      setCupomErro("");
+    } catch (e) {
+      setCupomErro(mensagemDoErro(e));
     } finally {
       setCupomCarregando(false);
     }

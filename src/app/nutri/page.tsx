@@ -12,6 +12,8 @@ import {
   GraduationCap, Download, Tag, Printer, ArrowUp, ArrowDown, Layers, FolderPlus, Edit3
 } from "lucide-react";
 import { useAuthGuard, encerrarSessao } from "@/hooks/useAuthGuard";
+import { useCupons } from "@/hooks/useCupons";
+import type { CupomPainel } from "@/lib/cuponsClient";
 import { useRef } from "react";
 import GuidedTour, { abrirTour, isTourOculto, type TourStep } from "@/components/GuidedTour";
 import { Receita, RECEITAS_PADRAO, NOTA_ORIENTACAO_PADRAO } from "@/data/receitas";
@@ -465,41 +467,22 @@ export default function PortalNutricionista() {
   // =========================================================================
   // GESTÃO DE CUPONS DE DESCONTO (ABA CUPONS)
   // =========================================================================
-  interface CupomPainel {
-    id: string;
-    codigo: string;
-    percentual: number;
-    dataValidade: string | null;
-    limiteUsos: number | null;
-    usosAtuais: number;
-    ativo: boolean;
-    criadoEm: string;
-    status: "ativo" | "expirado" | "esgotado" | "desativado";
-  }
-
-  const [cupons, setCupons] = useState<CupomPainel[]>([]);
-  const [carregandoCupons, setCarregandoCupons] = useState(false);
-  const [salvandoCupom, setSalvandoCupom] = useState(false);
+  // Dados e ações vêm do módulo useCupons (src/hooks/useCupons.ts); aqui ficam só o formulário e as mensagens.
+  const {
+    cupons,
+    carregando: carregandoCupons,
+    salvando: salvandoCupom,
+    erro: erroListaCupons,
+    carregar: carregarCupons,
+    criar: criarCupomNoServidor,
+    alternarAtivo: alternarAtivoCupom,
+    excluir: excluirCupomNoServidor,
+  } = useCupons();
   const [novoCupomCodigo, setNovoCupomCodigo] = useState("");
   const [novoCupomPercentual, setNovoCupomPercentual] = useState("15");
   const [novoCupomValidade, setNovoCupomValidade] = useState("");
   const [novoCupomLimite, setNovoCupomLimite] = useState("");
   const [erroCupomForm, setErroCupomForm] = useState("");
-
-  const carregarCupons = async () => {
-    try {
-      setCarregandoCupons(true);
-      const res = await fetch("/api/cupons");
-      const data = await res.json();
-      if (data.success && Array.isArray(data.cupons)) {
-        setCupons(data.cupons);
-      }
-    } catch (err) {
-      console.warn("Aviso ao carregar cupons:", err);
-    } finally {
-      setCarregandoCupons(false);
-    }
-  };
 
   const handleCriarCupom = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -516,74 +499,32 @@ export default function PortalNutricionista() {
       return;
     }
 
-    setSalvandoCupom(true);
-    try {
-      const res = await fetch("/api/cupons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          codigo: codigoLimpo,
-          percentual: percent,
-          dataValidade: novoCupomValidade || null,
-          limiteUsos: novoCupomLimite ? Number(novoCupomLimite) : null,
-          ativo: true,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        dispararToast(data.message || `Cupom ${codigoLimpo} criado com sucesso! 🎟️`);
-        setNovoCupomCodigo("");
-        setNovoCupomPercentual("15");
-        setNovoCupomValidade("");
-        setNovoCupomLimite("");
-        await carregarCupons();
-      } else {
-        setErroCupomForm(data.message || "Erro ao criar cupom.");
-      }
-    } catch {
-      setErroCupomForm("Erro ao conectar com o servidor.");
-    } finally {
-      setSalvandoCupom(false);
+    const r = await criarCupomNoServidor({
+      codigo: codigoLimpo,
+      percentual: percent,
+      dataValidade: novoCupomValidade || null,
+      limiteUsos: novoCupomLimite ? Number(novoCupomLimite) : null,
+    });
+    if (r.ok) {
+      dispararToast(r.mensagem);
+      setNovoCupomCodigo("");
+      setNovoCupomPercentual("15");
+      setNovoCupomValidade("");
+      setNovoCupomLimite("");
+    } else {
+      setErroCupomForm(r.mensagem);
     }
   };
 
-  const handleAlternarStatusCupom = async (cupomId: string, statusAtual: boolean) => {
-    try {
-      const res = await fetch("/api/cupons", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: cupomId, ativo: !statusAtual }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        dispararToast(`Status do cupom atualizado com sucesso!`);
-        setCupons((prev) =>
-          prev.map((c) =>
-            c.id === cupomId
-              ? { ...c, ativo: !statusAtual, status: !statusAtual ? "ativo" : "desativado" }
-              : c
-          )
-        );
-      }
-    } catch (err) {
-      console.warn("Aviso ao alternar status do cupom:", err);
-    }
+  const handleAlternarStatusCupom = async (cupom: CupomPainel) => {
+    const r = await alternarAtivoCupom(cupom);
+    dispararToast(r.ok ? "Status do cupom atualizado com sucesso!" : `Não foi possível alterar o cupom: ${r.mensagem}`);
   };
 
-  const handleExcluirCupom = async (cupomId: string, codigo: string) => {
-    if (!window.confirm(`Tem certeza que deseja excluir o cupom "${codigo}"?`)) return;
-    try {
-      const res = await fetch(`/api/cupons?id=${encodeURIComponent(cupomId)}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (data.success) {
-        dispararToast(`Cupom ${codigo} excluído com sucesso! 🗑️`);
-        setCupons((prev) => prev.filter((c) => c.id !== cupomId));
-      }
-    } catch (err) {
-      console.warn("Aviso ao excluir cupom:", err);
-    }
+  const handleExcluirCupom = async (cupom: CupomPainel) => {
+    if (!window.confirm(`Tem certeza que deseja excluir o cupom "${cupom.codigo}"?`)) return;
+    const r = await excluirCupomNoServidor(cupom);
+    dispararToast(r.ok ? r.mensagem : `Não foi possível excluir o cupom: ${r.mensagem}`);
   };
 
   // =========================================================================
@@ -1020,7 +961,6 @@ export default function PortalNutricionista() {
 
   useEffect(() => {
     carregarDadosClinicos();
-    carregarCupons();
     carregarModulosCurso();
   }, []);
 
@@ -2607,8 +2547,20 @@ export default function PortalNutricionista() {
             {/* TABELA / LISTA DE CUPONS CADASTRADOS */}
             <div className="overflow-x-auto">
               {carregandoCupons ? (
-                <div className="py-12 text-center text-xs text-slate-400">
+                <div className="py-12 text-center text-xs text-slate-400" role="status" aria-live="polite">
                   Carregando cupons cadastrados...
+                </div>
+              ) : erroListaCupons ? (
+                <div className="py-10 px-4 text-center space-y-3 bg-rose-50/60 rounded-2xl border border-rose-200" role="alert">
+                  <p className="text-xs font-bold text-rose-700">Não foi possível carregar os cupons.</p>
+                  <p className="text-xs text-rose-600">{erroListaCupons}</p>
+                  <button
+                    type="button"
+                    onClick={() => carregarCupons()}
+                    className="text-[11px] font-extrabold px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+                  >
+                    Tentar novamente
+                  </button>
                 </div>
               ) : cupons.length === 0 ? (
                 <div className="py-12 text-center text-xs text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
@@ -2675,7 +2627,7 @@ export default function PortalNutricionista() {
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
-                                onClick={() => handleAlternarStatusCupom(c.id, c.ativo)}
+                                onClick={() => handleAlternarStatusCupom(c)}
                                 className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                                   c.ativo
                                     ? "text-slate-600 hover:bg-slate-100"
@@ -2686,7 +2638,7 @@ export default function PortalNutricionista() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleExcluirCupom(c.id, c.codigo)}
+                                onClick={() => handleExcluirCupom(c)}
                                 className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                 title="Excluir cupom"
                               >

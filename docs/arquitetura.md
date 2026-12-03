@@ -31,11 +31,14 @@ src/
 │   ├── pagamento/          # Checkout (Pix e cartão)
 │   └── login, termos, privacidade, criar-senha, ...
 ├── components/             # Componentes compartilhados (TermosGate, Sidebar, ...)
-├── hooks/useAuthGuard.ts   # Proteção de páginas e encerramento de sessão
+├── hooks/                  # Estado das telas
+│   ├── useAuthGuard.ts     # Proteção de páginas e encerramento de sessão
+│   └── useCupons.ts        # Lista, carregando, erro e ações dos cupons (Etapa 05)
 └── lib/                    # Regras de negócio e integrações (sem tela)
     ├── auth.ts             # Valida o token no servidor, papel (nutri/cliente)
     ├── planos.ts           # Fonte única de preços (Pix e cartão) e parcelas
     ├── cupons.ts, assinatura.ts          # Cupons e situação do acesso
+    ├── apiClient.ts, cuponsClient.ts     # Navegador → API: fetch com timeout, erros padronizados e operações de cupom (Etapa 05)
     ├── mercadopago.ts, mpPedidos.ts, mpPayloads.ts   # Mercado Pago: API, pedidos e regras puras
     ├── pagamentosWebhook.ts, pagamentosEstado.ts     # Avisos do Mercado Pago (webhook)
     ├── renovacaoLink.ts, renovacaoRegras.ts          # Renovação por link e avisos por e-mail

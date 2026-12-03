@@ -1,0 +1,12 @@
+Validação do painel da nutricionista (npm run dev, http://localhost:3000/nutri -> aba "Cupons de Desconto").
+Cupom de teste usado: TESTE-ETAPA05 (e TESTE-ETAPA05B), apagados no final. Resultado de cada passo, como apareceu na tela:
+
+1) CONSULTA + CARREGAMENTO  Ao abrir a aba, a lista é buscada por useCupons e aparece a tabela com 7 cupons ("7 Cupom(ns) Cadastrado(s)").
+2) SUCESSO (criar)          Cadastro de TESTE-ETAPA05 (10%): aviso "Cupom TESTE-ETAPA05 (10%) criado com sucesso!", contador vai a 8 e a linha aparece como ATIVO.
+3) ERRO DO SERVIDOR         Cadastro do mesmo código de novo: mensagem abaixo do formulário "Já existe um cupom com o código "TESTE-ETAPA05". Escolha outro código."
+4) SUCESSO (desativar)      Botão "Desativar": a linha passa a DESATIVADO e o botão vira "Ativar".
+5) ERRO DE COMUNICAÇÃO      Com a rede simulada como caída (fetch recusado), botão "Ativar": aviso "Não foi possível alterar o cupom: Sem conexão com o servidor. Verifique sua internet e tente novamente." e a linha continua DESATIVADO.
+6) ERRO NA LISTA + RETRY    Cadastro de TESTE-ETAPA05B com a busca da lista falhando: aviso criado, e no lugar da tabela aparece o quadro vermelho "Não foi possível carregar os cupons. Sem conexão com o servidor..." com o botão "Tentar novamente". Com a rede de volta, o botão recarrega a tabela (9 cupons).
+7) SUCESSO (excluir)        Excluir TESTE-ETAPA05B e TESTE-ETAPA05: aviso "Cupom TESTE-ETAPA05 excluído com sucesso." e as linhas somem; a lista volta aos 7 cupons originais.
+
+A rede caída foi simulada na página (substituindo window.fetch), pois o Chrome controlado não liga o modo Offline.

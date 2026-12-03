@@ -1,0 +1,14 @@
+Verificação no navegador (npm run dev, http://localhost:3000/pagamento?plano=trimestral), campo "Cupom de Desconto" -> botão "Aplicar".
+Cada linha é o que apareceu na tela.
+
+1) ERRO DO SERVIDOR (código que não existe, resposta 404 da API)
+   Mensagem na tela: "Cupom inválido ou não encontrado."
+
+2) ERRO DE COMUNICAÇÃO (fetch recusado, como internet caída)
+   Mensagem na tela: "Sem conexão com o servidor. Verifique sua internet e tente novamente."
+
+3) CARREGAMENTO (resposta que não chega enquanto o botão está em uso)
+   Botão "Aplicar": texto "..." e desabilitado (disabled = true)
+
+Obs.: o sucesso (cupom válido) usa a mesma chamada; as capturas 12 e 13 da Etapa 04 mostram a tela
+com cupom inválido e com cupom aplicado.

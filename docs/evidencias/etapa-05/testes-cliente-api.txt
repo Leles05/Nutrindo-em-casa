@@ -1,0 +1,29 @@
+▶ requisitar — sucesso
+  ✔ devolve o JSON da resposta e envia o corpo como JSON (32.8139ms)
+  ✔ GET não envia corpo nem cabeçalho de JSON (0.6932ms)
+✔ requisitar — sucesso (34.9483ms)
+▶ requisitar — erros de comunicação e do servidor
+  ✔ rede caída: ErroApi do tipo 'rede' com mensagem amigável (0.9176ms)
+  ✔ servidor que demora: desiste no prazo e avisa (timeout) (35.6599ms)
+  ✔ erro com mensagem do servidor (400/404/409): usa a mensagem que veio da API (0.9762ms)
+  ✔ erro sem mensagem: usa o texto padrão do status (401, 403, 429, 500) (2.2328ms)
+  ✔ status 200 mas success:false no corpo também é erro (0.7147ms)
+  ✔ resposta que não é JSON: erro 'resposta' (sucesso) ou mensagem do status (falha) (0.9863ms)
+  ✔ mensagemDoErro só mostra ErroApi; qualquer outro erro vira texto genérico (sem vazar detalhes) (0.2877ms)
+✔ requisitar — erros de comunicação e do servidor (42.5976ms)
+▶ Cupons no navegador — consulta e submissão
+  ✔ listar: GET /api/cupons e devolve a lista (0.6561ms)
+  ✔ listar: resposta sem lista vira lista vazia (a tela não quebra) (0.4363ms)
+  ✔ criar: POST com os dados e ativo:true (0.5014ms)
+  ✔ ativar/desativar: PATCH com id e ativo; excluir: DELETE com o id na URL (codificado) (1.8663ms)
+  ✔ checkout: codifica o código na URL e devolve o percentual como número (0.524ms)
+  ✔ checkout: cupom inválido mostra a mensagem do servidor; rede caída mostra aviso de conexão (0.5276ms)
+✔ Cupons no navegador — consulta e submissão (4.8325ms)
+ℹ tests 15
+ℹ suites 3
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.0457

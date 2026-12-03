@@ -5,7 +5,16 @@
  */
 type Linha = Record<string, unknown>;
 
-export function bancoFalso(tabelas: Record<string, Linha[]>) {
+export interface OpcoesBancoFalso {
+  /** ids gerados no insert são UUIDs (como no Postgres) em vez de números */
+  uuid?: boolean;
+  /** valores padrão das colunas, por tabela (como os DEFAULT do SQL) */
+  padroes?: Record<string, Linha>;
+  /** simula falha do banco: devolva o erro (com o código do Postgres) para a operação, ou null para seguir normal */
+  falhaEm?: (tabela: string, op: string) => { message: string; code?: string } | null;
+}
+
+export function bancoFalso(tabelas: Record<string, Linha[]>, opcoes: OpcoesBancoFalso = {}) {
   let seq = 1000;
   const from = (tabela: string) => {
     tabelas[tabela] ||= [];
@@ -16,11 +25,16 @@ export function bancoFalso(tabelas: Record<string, Linha[]>) {
       devolve: false,
     };
     const casa = (r: Linha) => q.filtros.every((f) => f(r));
-    const executar = () => {
+    let ordem: { coluna: string; asc: boolean } | null = null;
+    const executar = (): { data: Linha[] | null; error: { message: string; code?: string } | null } => {
+      const falha = opcoes.falhaEm?.(tabela, q.op);
+      if (falha) return { data: null, error: falha };
       const linhas = tabelas[tabela];
       if (q.op === "insert") {
-        linhas.push({ id: seq++, ...(q.dados as Linha) });
-        return { data: null, error: null };
+        const lote = Array.isArray(q.dados) ? (q.dados as Linha[]) : [q.dados as Linha];
+        const novas = lote.map((d) => ({ id: opcoes.uuid ? crypto.randomUUID() : seq++, ...(opcoes.padroes?.[tabela] || {}), ...d }));
+        linhas.push(...novas);
+        return { data: q.devolve ? novas.map((r) => ({ ...r })) : null, error: null };
       }
       if (q.op === "update") {
         const alvo = linhas.filter(casa);
@@ -31,11 +45,24 @@ export function bancoFalso(tabelas: Record<string, Linha[]>) {
         tabelas[tabela] = linhas.filter((r) => !casa(r));
         return { data: null, error: null };
       }
-      return { data: linhas.filter(casa).map((r) => ({ ...r })), error: null };
+      const achadas = linhas.filter(casa).map((r) => ({ ...r }));
+      if (ordem) {
+        const { coluna, asc } = ordem;
+        achadas.sort((a, b) => (String(a[coluna] ?? "") < String(b[coluna] ?? "") ? -1 : 1) * (asc ? 1 : -1));
+      }
+      return { data: achadas, error: null };
     };
     const b: Record<string, unknown> = {
       select: () => {
-        if (q.op === "update") q.devolve = true;
+        if (q.op === "update" || q.op === "insert") q.devolve = true;
+        return b;
+      },
+      order: (coluna: string, o?: { ascending?: boolean }) => {
+        ordem = { coluna, asc: o?.ascending !== false };
+        return b;
+      },
+      ilike: (c: string, v: string) => {
+        q.filtros.push((r) => String(r[c] ?? "").toLowerCase() === v.toLowerCase());
         return b;
       },
       update: (d: Linha) => {
@@ -64,7 +91,15 @@ export function bancoFalso(tabelas: Record<string, Linha[]>) {
       not: () => b,
       is: () => b,
       limit: () => b,
-      maybeSingle: async () => ({ data: (executar().data as Linha[])[0] ?? null, error: null }),
+      maybeSingle: async () => {
+        const r = executar();
+        return { data: r.data?.[0] ?? null, error: r.error };
+      },
+      single: async () => {
+        const r = executar();
+        if (r.error) return { data: null, error: r.error };
+        return r.data?.[0] ? { data: r.data[0], error: null } : { data: null, error: { message: "0 linhas", code: "PGRST116" } };
+      },
       then: (ok: (v: unknown) => unknown, err: (e: unknown) => unknown) => Promise.resolve(executar()).then(ok, err),
     };
     return b;

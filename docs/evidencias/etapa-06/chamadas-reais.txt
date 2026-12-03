@@ -1,0 +1,61 @@
+Chamadas reais à API de cupons (npm run dev, http://localhost:3000), feitas na sessão logada da nutricionista.
+Equivalem às requisições 02 a 14 da coleção docs/api/nutrindo-em-casa.postman_collection.json.
+Cupom de teste: TESTE-API06 (criado e excluído nesta sequência). <uuid> = id do cupom, omitido aqui.
+
+02 Criar
+POST /api/cupons {"codigo":"TESTE-API06","percentual":10,"dataValidade":"2026-12-31","limiteUsos":5}
+-> 201 Created | Location: /api/cupons/<uuid>
+   {"success":true,"message":"Cupom TESTE-API06 (10%) criado com sucesso!","cupom":{"id":"<uuid>","codigo":"TESTE-API06","percentual":10,"dataValidade":"2026-12-31","limiteUsos":5,"usosAtuais":0,"ativo":true,"status":"ativo",...}}
+
+03 Listar
+GET /api/cupons
+-> 200 | {"success":true,"cupons":[ ...8 cupons, o mais novo primeiro (TESTE-API06)... ],"total":8}
+
+04 Consultar por id
+GET /api/cupons/<uuid>
+-> 200 | {"success":true,"cupom":{"id":"<uuid>","codigo":"TESTE-API06","percentual":10,"dataValidade":"2026-12-31","limiteUsos":5,"usosAtuais":0,"ativo":true,"status":"ativo",...}}
+
+05 Alterar parcialmente (PATCH)
+PATCH /api/cupons/<uuid> {"ativo":false}
+-> 200 | {"success":true,"message":"Cupom atualizado com sucesso.","cupom":{...,"percentual":10,"ativo":false,...}}
+
+06 Substituir (PUT)
+PUT /api/cupons/<uuid> {"codigo":"TESTE-API06","percentual":25}
+-> 200 | {"success":true,"message":"Cupom atualizado com sucesso.","cupom":{...,"percentual":25,"dataValidade":null,"limiteUsos":null,"ativo":true,...}}
+
+07 Erro: código repetido
+POST /api/cupons {"codigo":"teste-api06","percentual":10}
+-> 409 | {"success":false,"message":"Já existe um cupom com o código \"TESTE-API06\". Escolha outro código."}
+
+08 Erro: percentual inválido
+POST /api/cupons {"codigo":"TESTE-API06-X","percentual":150}
+-> 400 | {"success":false,"message":"O percentual de desconto deve ser um número inteiro entre 1% e 99%."}
+
+09 Erro: id malformado
+GET /api/cupons/123
+-> 400 | {"success":false,"message":"ID do cupom inválido."}
+
+10 Erro: id inexistente
+GET /api/cupons/00000000-0000-4000-8000-000000000000
+-> 404 | {"success":false,"message":"Cupom não encontrado."}
+
+12 Excluir
+DELETE /api/cupons/<uuid>
+-> 200 | {"success":true,"message":"Cupom TESTE-API06 excluído com sucesso."}
+
+13 Erro: excluir de novo
+DELETE /api/cupons/<uuid>
+-> 404 | {"success":false,"message":"Cupom não encontrado."}
+
+14 Consulta pública do checkout (sem login)
+GET /api/cupons?codigo=NAOEXISTE
+-> 404 | {"success":false,"message":"Cupom inválido ou não encontrado."}
+
+Método que a rota não oferece
+PATCH /api/cupons  (rota antiga removida; agora é PATCH /api/cupons/:id)
+-> 405 Method Not Allowed (resposta padrão do Next.js, sem corpo)
+
+Sem token (requisição 11): ver curl-sem-autenticacao.txt, todas as rotas respondem 401 com {"success":false,"message":"Sessão inválida ou expirada. Faça login novamente."}.
+
+Painel da nutricionista usando as rotas por id: cadastro de TESTE-UI06 (POST /api/cupons -> 201), "Desativar" (PATCH /api/cupons/<uuid> -> 200) e excluir (DELETE /api/cupons/<uuid> -> 200), conforme o registro do servidor.
+No fim, a lista voltou aos 7 cupons originais.

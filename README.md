@@ -22,7 +22,7 @@ npm test                     # testes automatizados das regras de validação e 
 Requisitos: Node.js 22.18 ou superior (testado com 24).
 
 ## Funcionalidades Planejadas (Escopo Total)
-*Atenção: O projeto encontra-se em desenvolvimento (Etapa 05). As funcionalidades abaixo representam o escopo total planejado para a entrega final.*
+*Atenção: O projeto encontra-se em desenvolvimento (Etapa 06). As funcionalidades abaixo representam o escopo total planejado para a entrega final.*
 * **Módulo de Autenticação:** Login seguro, recuperação e redefinição de senha.
 * **Coleta de Anamnese:** Formulário clínico para triagem do paciente.
 * **Agendamento Integrado:** Interface de calendário para visualização e marcação de consultas.
@@ -40,6 +40,7 @@ Requisitos: Node.js 22.18 ou superior (testado com 24).
 * `docs/evidencias.md`: índice das evidências de cada etapa.
 * `docs/etapa-03.md`: relatório da interface responsiva, com as evidências em `docs/evidencias/etapa-03/`.
 * `docs/etapa-04.md`: funcionalidades interativas, matriz de evidências e testes, com as evidências em `docs/evidencias/etapa-04/`.
+* `docs/etapa-06.md`: API REST de cupons (endpoints, exemplos, códigos HTTP, validações e coleção Postman em `docs/api/`), com as evidências em `docs/evidencias/etapa-06/`.
 * `docs/etapa-05.md`: modularização do front-end e comunicação assíncrona (consulta, submissão, carregamento, sucesso e erro), com as evidências em `docs/evidencias/etapa-05/`.
 
 ---
@@ -84,3 +85,10 @@ O projeto foi desenvolvido garantindo alta acessibilidade (a11y) e semântica we
 * **Demonstração:** consulta (lista de cupons e validação no checkout), submissão (cadastrar, ativar/desativar e excluir), e tratamento de carregamento, sucesso e erro (internet caída, demora, recusa do servidor).
 * **Testes:** `npm test` executa `tests/apiClient.test.ts` (15 casos da comunicação com a API).
 * **Relatório:** `docs/etapa-05.md` (módulos, matriz de evidências e como testar), com as evidências em `docs/evidencias/etapa-05/`.
+
+## Entrega - Etapa 06 (API REST)
+* **Recurso principal:** cupom de desconto, com GET (lista), GET por id, POST, PUT, PATCH e DELETE em `/api/cupons` e `/api/cupons/:id`, JSON, códigos HTTP coerentes e erros no formato `{ success, message }`.
+* **Código:** rotas finas em `src/app/api/cupons/`, regras em `src/lib/cuponsServico.ts` e validação em `src/lib/cuponsValidacao.ts`.
+* **Coleção para teste:** `docs/api/nutrindo-em-casa.postman_collection.json` (e o ambiente `.postman_environment.json`).
+* **Testes:** `npm test` executa `tests/cupons.test.ts` (17 casos: validação, códigos HTTP e erros de persistência).
+* **Relatório:** `docs/etapa-06.md` (como executar, endpoints, exemplos de requisição e resposta, matriz de evidências), com as evidências em `docs/evidencias/etapa-06/`.

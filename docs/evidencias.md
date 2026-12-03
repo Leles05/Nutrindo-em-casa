@@ -11,6 +11,7 @@
 | 03 | Interface responsiva com CSS | [`etapa-03.md`](etapa-03.md) | [`evidencias/etapa-03/`](evidencias/etapa-03/) — 9 capturas (3 telas × 3 tamanhos) | `etapa-03` |
 | 04 | Interatividade com JavaScript | [`etapa-04.md`](etapa-04.md) | [`evidencias/etapa-04/`](evidencias/etapa-04/) — 14 capturas e [`../tests/etapa-04.test.ts`](../tests/etapa-04.test.ts) — 14 testes | `etapa-04` |
 | 05 | Modularização e comunicação assíncrona | [`etapa-05.md`](etapa-05.md) | [`evidencias/etapa-05/`](evidencias/etapa-05/) — respostas da API, estados da tela e [`../tests/apiClient.test.ts`](../tests/apiClient.test.ts) — 15 testes | `etapa-05` |
+| 06 | API REST da aplicação | [`etapa-06.md`](etapa-06.md) | [`evidencias/etapa-06/`](evidencias/etapa-06/), coleção [`api/`](api/) e [`../tests/cupons.test.ts`](../tests/cupons.test.ts) — 17 testes | `etapa-06` |
 
 Documentos de apoio: [`arquitetura.md`](arquitetura.md) (como o sistema é construído e por quê).
 
@@ -58,6 +59,17 @@ A relação requisito → arquivo → evidência está na matriz de [`etapa-04.m
 
 A relação requisito → arquivo → evidência está na matriz de [`etapa-05.md`](etapa-05.md#3-matriz-de-evidências).
 
+## 3.2 Etapa 06 — API REST
+
+| Arquivo | O que comprova |
+|---|---|
+| [`chamadas-reais.txt`](evidencias/etapa-06/chamadas-reais.txt) | Sequência real: criar (201), listar, consultar, PATCH, PUT, excluir e os erros 400, 404, 409 e 405 |
+| [`curl-sem-autenticacao.txt`](evidencias/etapa-06/curl-sem-autenticacao.txt) | Rotas de gestão respondendo 401 em JSON sem token |
+| [`testes-automatizados.txt`](evidencias/etapa-06/testes-automatizados.txt) | 17 testes do recurso cupons aprovados |
+| [`api/nutrindo-em-casa.postman_collection.json`](api/nutrindo-em-casa.postman_collection.json) | Coleção Postman com 14 requisições e testes automáticos |
+
+A relação requisito → arquivo → evidência está na matriz de [`etapa-06.md`](etapa-06.md#7-matriz-de-evidências).
+
 ## 4. Como reproduzir
 
 ```bash
@@ -91,7 +103,6 @@ Para cada nova etapa:
 
 ### Pendências já identificadas para a próxima etapa
 
-- Documentar o contrato da API REST (entradas, saídas e códigos de erro) e padronizar as mensagens de erro.
-- Testes automatizados das rotas de API.
+- Estender o conjunto completo de operações por id (hoje só em cupons) aos demais recursos da API, se necessário (a Etapa 06 documenta o contrato do recurso de cupons).
 - Separar um banco só para desenvolvimento e testes.
 - Atualizar o `README.md` (funcionalidades atuais, tecnologias reais e instruções de execução).

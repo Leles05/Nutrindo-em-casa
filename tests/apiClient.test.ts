@@ -138,14 +138,15 @@ describe("Cupons no navegador — consulta e submissão", () => {
     assert.deepEqual(JSON.parse(chamadas[0].body as string), { codigo: "A", percentual: 10, dataValidade: null, limiteUsos: 5, ativo: true });
   });
 
-  it("ativar/desativar: PATCH com id e ativo; excluir: DELETE com o id na URL (codificado)", async () => {
+  it("ativar/desativar: PATCH /api/cupons/:id com {ativo}; excluir: DELETE /api/cupons/:id (id codificado)", async () => {
     const chamadas = simular(() => json(200, { success: true }));
     await cupons.definirCupomAtivo("abc", false);
     await cupons.excluirCupom("a b/c");
     assert.equal(chamadas[0].method, "PATCH");
-    assert.deepEqual(JSON.parse(chamadas[0].body as string), { id: "abc", ativo: false });
+    assert.equal(chamadas[0].url, "/api/cupons/abc");
+    assert.deepEqual(JSON.parse(chamadas[0].body as string), { ativo: false });
     assert.equal(chamadas[1].method, "DELETE");
-    assert.equal(chamadas[1].url, "/api/cupons?id=a%20b%2Fc");
+    assert.equal(chamadas[1].url, "/api/cupons/a%20b%2Fc");
   });
 
   it("checkout: codifica o código na URL e devolve o percentual como número", async () => {

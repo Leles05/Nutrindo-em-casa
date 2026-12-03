@@ -67,8 +67,8 @@ Fluxo de uma chamada: `tela → hook (estado) → cuponsClient (operação) → 
 | Ação | Função | Requisição |
 |---|---|---|
 | Cadastrar cupom | `criarCupom` | `POST /api/cupons` com JSON |
-| Ativar / desativar | `definirCupomAtivo` | `PATCH /api/cupons` com `{ id, ativo }` |
-| Excluir | `excluirCupom` | `DELETE /api/cupons?id=...` |
+| Ativar / desativar | `definirCupomAtivo` | `PATCH /api/cupons/:id` com `{ ativo }` (rota por id; ver `docs/etapa-06.md`) |
+| Excluir | `excluirCupom` | `DELETE /api/cupons/:id` |
 
 ### 4.3 Carregamento
 

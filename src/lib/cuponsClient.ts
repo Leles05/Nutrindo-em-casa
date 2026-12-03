@@ -39,14 +39,14 @@ export async function criarCupom(novo: NovoCupom): Promise<{ cupom?: CupomPainel
   return requisitar(BASE, { method: "POST", corpo: { ...novo, ativo: true } });
 }
 
-/** SUBMISSÃO: ativa ou desativa um cupom. */
+/** SUBMISSÃO: ativa ou desativa um cupom (PATCH /api/cupons/:id). */
 export async function definirCupomAtivo(id: string, ativo: boolean): Promise<void> {
-  await requisitar(BASE, { method: "PATCH", corpo: { id, ativo } });
+  await requisitar(`${BASE}/${encodeURIComponent(id)}`, { method: "PATCH", corpo: { ativo } });
 }
 
-/** SUBMISSÃO: exclui um cupom. */
+/** SUBMISSÃO: exclui um cupom (DELETE /api/cupons/:id). */
 export async function excluirCupom(id: string): Promise<void> {
-  await requisitar(`${BASE}?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+  await requisitar(`${BASE}/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 /** CONSULTA (checkout, pública): confere se o código vale e devolve o percentual de desconto. */

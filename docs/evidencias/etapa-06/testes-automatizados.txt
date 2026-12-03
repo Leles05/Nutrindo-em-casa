@@ -1,0 +1,31 @@
+▶ Cupom — validação das entradas
+  ✔ aceita um cupom completo e normaliza o código (3.7711ms)
+  ✔ rejeita código vazio, percentual fora de 1–99, limite inválido, data inexistente e ativo que não é booleano (0.7067ms)
+  ✔ alteração parcial: só os campos enviados, e exige ao menos um (0.3302ms)
+  ✔ o id precisa ser um UUID (0.3775ms)
+✔ Cupom — validação das entradas (6.8422ms)
+▶ Cupom — CRUD (códigos HTTP e persistência)
+  ✔ POST cria (201) e o cupom fica gravado; GET lista e GET :id consulta (34.2431ms)
+  ✔ a listagem vem do mais novo para o mais antigo (0.7708ms)
+  ✔ POST com dados inválidos devolve 400 e não grava nada (0.3152ms)
+  ✔ POST com código repetido (mesmo em minúsculas) devolve 409 (0.6925ms)
+  ✔ GET :id com id inexistente devolve 404 e com id malformado devolve 400 (0.3297ms)
+  ✔ PUT substitui o cupom inteiro (campos não enviados voltam ao padrão) (1.254ms)
+  ✔ PUT exige o cupom completo (400 sem percentual) (0.5422ms)
+  ✔ PATCH altera só o que foi enviado e não deixa mexer em usos_atuais (0.7561ms)
+  ✔ PATCH/PUT em cupom inexistente devolve 404; trocar o código para o de outro cupom devolve 409 (1.049ms)
+  ✔ DELETE exclui (200), some da lista e uma segunda exclusão devolve 404 (0.706ms)
+✔ Cupom — CRUD (códigos HTTP e persistência) (41.5084ms)
+▶ Cupom — erros de persistência
+  ✔ falha genérica do banco vira 500 com mensagem amigável (sem vazar o erro técnico) (0.4756ms)
+  ✔ violação de unicidade do banco (corrida entre dois cadastros) vira 409; violação de CHECK vira 400 (0.3782ms)
+  ✔ falha ao excluir: devolve 500 e o cupom continua no banco (0.2796ms)
+✔ Cupom — erros de persistência (1.3896ms)
+ℹ tests 17
+ℹ suites 3
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.8977

@@ -24,7 +24,7 @@ Plataforma web de acompanhamento nutricional infantil: a família faz a assinatu
 ```
 src/
 ├── app/                    # Páginas (App Router) e rotas de API
-│   ├── api/                # Endpoints REST (um route.ts por recurso)
+│   ├── api/                # Endpoints REST (um route.ts por recurso; cupons também tem [id]/route.ts)
 │   ├── anamnese/           # Formulário clínico em 8 etapas (+ validation.ts)
 │   ├── dashboard/          # Área da família: diário, calendário, chat, cursos...
 │   ├── nutri/              # Painel e prontuários da nutricionista
@@ -38,6 +38,7 @@ src/
     ├── auth.ts             # Valida o token no servidor, papel (nutri/cliente)
     ├── planos.ts           # Fonte única de preços (Pix e cartão) e parcelas
     ├── cupons.ts, assinatura.ts          # Cupons e situação do acesso
+    ├── cuponsServico.ts, cuponsValidacao.ts  # CRUD de cupons: regras, códigos HTTP e validação (Etapa 06)
     ├── apiClient.ts, cuponsClient.ts     # Navegador → API: fetch com timeout, erros padronizados e operações de cupom (Etapa 05)
     ├── mercadopago.ts, mpPedidos.ts, mpPayloads.ts   # Mercado Pago: API, pedidos e regras puras
     ├── pagamentosWebhook.ts, pagamentosEstado.ts     # Avisos do Mercado Pago (webhook)
@@ -88,7 +89,7 @@ As alterações do esquema estão em `supabase/migrations/` (aplicadas em ordem)
 |---|---|---|
 | Conta | `POST /api/auth/login`, `/refresh`, `/logout`, `/forgot-password`, `/update-password`, `/criar-senha-compra`; `GET /api/auth/me`, `/google`, `/google/callback` | Público ou logado |
 | Cliente | `GET·POST /api/anamnese`, `/diario`, `/agendamentos`, `/chat`; `GET·PUT /api/configuracoes`; `GET·POST /api/termos`; `GET·PATCH /api/devolutivas`; `GET /api/cursos` | Cliente (só os próprios dados; a nutricionista também acessa) |
-| Nutricionista | `GET·POST /api/nutri`; `GET·POST·DELETE /api/nutri/google`; `POST /api/cursos`; `POST·PATCH·DELETE /api/cupons` | Nutricionista |
+| Nutricionista | `GET·POST /api/nutri`; `GET·POST·DELETE /api/nutri/google`; `POST /api/cursos`; `GET·POST /api/cupons`; `GET·PUT·PATCH·DELETE /api/cupons/:id` (recurso completo, ver `etapa-06.md`) | Nutricionista |
 | Pagamento | `POST /api/pagamentos/assinatura`, `/cancelar`; `GET /api/pagamentos/status`; `GET /api/cupons?codigo=` (validar cupom) | Público (checkout) ou logado |
 | Integrações | `GET /api/cron/renovacoes` (segredo); `GET·POST /api/google-calendar/events`; `POST /api/pagamentos/webhook` (aviso do Mercado Pago, com assinatura `x-signature`) | Sistemas externos |
 

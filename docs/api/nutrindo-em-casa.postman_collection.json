@@ -1,0 +1,565 @@
+{
+  "info": {
+    "name": "Nutrindo em Casa — API de Cupons (Etapa 06)",
+    "description": "Recurso principal: cupom de desconto. Rode as requisições em ordem (Runner) — a 01 faz o login e guarda o token; a 02 guarda o id do cupom criado; a 12 apaga o cupom de teste.\nVariáveis: baseUrl, email, senha (ambiente), token e cupomId (preenchidas sozinhas).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "cupomId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login (gera o token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test(\"Devolve token e papel nutri\", () => { pm.expect(j.success).to.eql(true); pm.expect(j.token).to.be.a('string'); pm.expect(j.role).to.eql('nutri'); });",
+              "pm.collectionVariables.set('token', j.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{senha}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Entra com a conta da nutricionista e guarda o token na variável `token`. Preencha `email` e `senha` no ambiente (não grave a senha em arquivo versionado).",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "02 Criar cupom (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test(\"Cupom criado, ativo e com id\", () => { pm.expect(j.success).to.eql(true); pm.expect(j.cupom.codigo).to.eql('TESTE-API06'); pm.expect(j.cupom.status).to.eql('ativo'); });",
+              "pm.test(\"Cabeçalho Location aponta para o novo cupom\", () => pm.expect(pm.response.headers.get('Location')).to.eql('/api/cupons/' + j.cupom.id));",
+              "pm.collectionVariables.set('cupomId', j.cupom.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"TESTE-API06\",\n  \"percentual\": 10,\n  \"dataValidade\": \"2026-12-31\",\n  \"limiteUsos\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons"
+          ]
+        },
+        "description": "POST /api/cupons — cria um cupom. Guarda o id em `cupomId`. A resposta traz o cabeçalho Location."
+      }
+    },
+    {
+      "name": "03 Listar cupons (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test(\"Lista com total\", () => { pm.expect(j.cupons).to.be.an('array'); pm.expect(j.total).to.eql(j.cupons.length); });",
+              "pm.test(\"O cupom criado está na lista\", () => pm.expect(j.cupons.map(c => c.id)).to.include(pm.collectionVariables.get('cupomId')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons"
+          ]
+        },
+        "description": "GET /api/cupons — lista todos, do mais novo para o mais antigo."
+      }
+    },
+    {
+      "name": "04 Consultar cupom por id (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"É o cupom pedido\", () => pm.expect(pm.response.json().cupom.id).to.eql(pm.collectionVariables.get('cupomId')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/{{cupomId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "{{cupomId}}"
+          ]
+        },
+        "description": "GET /api/cupons/:id"
+      }
+    },
+    {
+      "name": "05 Alterar parcialmente — PATCH (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test(\"Ficou desativado e o resto não mudou\", () => { pm.expect(j.cupom.ativo).to.eql(false); pm.expect(j.cupom.status).to.eql('desativado'); pm.expect(j.cupom.percentual).to.eql(10); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ativo\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/{{cupomId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "{{cupomId}}"
+          ]
+        },
+        "description": "PATCH /api/cupons/:id — altera só os campos enviados (aqui, desativa o cupom). `usosAtuais` nunca é aceito."
+      }
+    },
+    {
+      "name": "06 Substituir — PUT (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const c = pm.response.json().cupom;",
+              "pm.test(\"Percentual novo; validade e limite zerados; ativo de novo\", () => { pm.expect(c.percentual).to.eql(25); pm.expect(c.dataValidade).to.eql(null); pm.expect(c.limiteUsos).to.eql(null); pm.expect(c.ativo).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"TESTE-API06\",\n  \"percentual\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/{{cupomId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "{{cupomId}}"
+          ]
+        },
+        "description": "PUT /api/cupons/:id — envia o cupom inteiro. Campos opcionais que não vierem voltam ao padrão (sem validade, sem limite, ativo)."
+      }
+    },
+    {
+      "name": "07 Erro: código repetido (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"teste-api06\",\n  \"percentual\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons"
+          ]
+        },
+        "description": "POST com um código que já existe (em qualquer caixa)."
+      }
+    },
+    {
+      "name": "08 Erro: percentual inválido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"TESTE-API06-X\",\n  \"percentual\": 150\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons"
+          ]
+        },
+        "description": "Percentual fora de 1 a 99."
+      }
+    },
+    {
+      "name": "09 Erro: id malformado (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/123",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "123"
+          ]
+        },
+        "description": "O id precisa ser um UUID."
+      }
+    },
+    {
+      "name": "10 Erro: id inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/00000000-0000-4000-8000-000000000000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "00000000-0000-4000-8000-000000000000"
+          ]
+        },
+        "description": "UUID válido, mas sem cupom."
+      }
+    },
+    {
+      "name": "11 Erro: sem token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons"
+          ]
+        },
+        "description": "Sem o cabeçalho Authorization.",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "12 Excluir cupom (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Mensagem de exclusão\", () => pm.expect(pm.response.json().message).to.include('excluído'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/{{cupomId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "{{cupomId}}"
+          ]
+        },
+        "description": "DELETE /api/cupons/:id"
+      }
+    },
+    {
+      "name": "13 Erro: excluir de novo (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons/{{cupomId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons",
+            "{{cupomId}}"
+          ]
+        },
+        "description": "O cupom já não existe."
+      }
+    },
+    {
+      "name": "14 Checkout: consultar cupom por código (público)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erro no formato padrão {success:false, message}\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cupons?codigo=NAOEXISTE",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "cupons"
+          ],
+          "query": [
+            {
+              "key": "codigo",
+              "value": "NAOEXISTE"
+            }
+          ]
+        },
+        "description": "GET /api/cupons?codigo=... — usado pelo checkout, sem login. Com um código que não existe responde 404.",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}

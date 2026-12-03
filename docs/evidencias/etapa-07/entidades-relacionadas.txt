@@ -1,0 +1,25 @@
+Entidades relacionadas no banco de testes (PostgreSQL/Supabase): profiles (1) -> faturas, anamneses, diario_refeicoes (N).
+A ligação é a chave estrangeira user_email -> profiles.email (supabase/teste/fks_ambiente_teste.sql). As operações são feitas como o código do servidor faz (supabase-js com a chave de serviço).
+Paciente de teste: paciente.teste07@exemplo.com (apagado ao final).
+
+A  Integridade: fatura de um e-mail sem perfil
+   INSERT faturas (user_email='paciente.teste07@exemplo.com') sem perfil -> ERRO 23503 | insert or update on table "faturas" violates foreign key constraint "fk_faturas_perfil"
+
+B  CREATE do perfil (entidade pai) e dos registros filhos
+   INSERT profiles -> ok [{"email":"paciente.teste07@exemplo.com","nome":"Paciente Teste 07","plano":"mensal","status_assinatura":"ATIVO"}]
+   INSERT faturas -> ok [{"descricao":"Plano mensal - teste","valor":149.9,"status":"Pago"}]
+   INSERT anamneses -> ok [{"concluida":false,"respostas":{"queixa":"seletividade alimentar"}}]
+   INSERT diario_refeicoes -> ok [{"alimento":"Banana","refeicao":"lanche"}]
+
+C  READ com relacionamento (uma consulta traz o pai e os filhos)
+   select profiles + faturas + anamneses + diario_refeicoes -> [{"email":"paciente.teste07@exemplo.com","nome":"Paciente Teste 07","faturas":[{"valor":149.9,"status":"Pago","descricao":"Plano mensal - teste"}],"anamneses":{"concluida":false},"diario_refeicoes":[{"alimento":"Banana","refeicao":"lanche"}]}]
+
+D  UPDATE
+   UPDATE profiles SET plano='trimestral' -> [{"plano":"trimestral"}]
+   UPDATE anamneses SET concluida=true -> [{"concluida":true}]
+
+E  DELETE com as regras do relacionamento
+   DELETE profiles (ainda com fatura; faturas é RESTRICT) -> ERRO 23503 | update or delete on table "profiles" violates foreign key constraint "fk_faturas_perfil" on table "faturas"
+   DELETE faturas do paciente -> ok
+   DELETE profiles (anamneses e diário são CASCADE) -> ok
+   Linhas que sobraram do paciente -> profiles=0, faturas=0, anamneses=0, diario_refeicoes=0

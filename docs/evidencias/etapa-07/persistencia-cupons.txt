@@ -1,0 +1,31 @@
+Persistência do recurso cupons: cada chamada à API é conferida lendo a tabela public.cupons direto no PostgreSQL (Supabase, projeto de testes).
+Servidor: npm run dev (http://localhost:3000). Cupom de teste: PERSIST07. <uuid> = id omitido.
+
+Banco antes: (nenhuma linha)
+
+1 CREATE  POST /api/cupons {"codigo":"persist07","percentual":15,"dataValidade":"2027-06-30","limiteUsos":5}
+  API   -> 201 | Location: /api/cupons/<uuid> | Cupom PERSIST07 (15%) criado com sucesso!
+  Banco -> {"codigo":"PERSIST07","percentual":15,"data_validade":"2027-06-30","limite_usos":5,"usos_atuais":0,"ativo":true}
+
+2 READ    GET /api/cupons/<uuid>
+  API   -> 200 | codigo=PERSIST07 percentual=15 status=ativo
+
+3 UPDATE  PUT /api/cupons/<uuid> {"codigo":"PERSIST07","percentual":25,"dataValidade":"2027-12-31","limiteUsos":10,"ativo":true}
+  API   -> 200 | Cupom atualizado com sucesso.
+  Banco -> {"codigo":"PERSIST07","percentual":25,"data_validade":"2027-12-31","limite_usos":10,"usos_atuais":0,"ativo":true}
+
+4 UPDATE  PATCH /api/cupons/<uuid> {"ativo":false}
+  API   -> 200 | Cupom atualizado com sucesso.
+  Banco -> {"codigo":"PERSIST07","percentual":25,"data_validade":"2027-12-31","limite_usos":10,"usos_atuais":0,"ativo":false}
+
+5 ERROS DE PERSISTÊNCIA (o banco também recusa; a API traduz para uma mensagem e um código HTTP)
+  código repetido     POST {"codigo":"persist07"}                    API   -> 409 | Já existe um cupom com o código "PERSIST07". Escolha outro código.
+                      INSERT direto no banco                         Banco -> ERRO 23505 | duplicate key value violates unique constraint "cupons_codigo_unico"
+  percentual 150      INSERT direto no banco (sem passar pela API)   Banco -> ERRO 23514 | new row for relation "cupons" violates check constraint "cupons_percentual_check"
+                      POST pela API                                  API   -> 400 | O percentual de desconto deve ser um número inteiro entre 1% e 99%.
+  Banco depois: []
+
+6 DELETE  DELETE /api/cupons/<uuid>
+  API   -> 200 | Cupom PERSIST07 excluído com sucesso.
+  Banco -> (nenhuma linha)
+  de novo -> 404 | Cupom não encontrado.

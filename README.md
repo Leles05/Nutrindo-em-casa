@@ -19,18 +19,25 @@ cp .env.example .env.local   # preencha as chaves (Supabase etc.)
 npm run dev                  # abre em http://localhost:3000
 npm test                     # testes automatizados das regras de validação e cálculo
 ```
-Requisitos: Node.js 22.18 ou superior (testado com 24).
+Requisitos: Node.js 22.18 ou superior (testado com 24) e um projeto Supabase.
 
-## Funcionalidades Planejadas (Escopo Total)
-*Atenção: O projeto encontra-se em desenvolvimento (Etapa 06). As funcionalidades abaixo representam o escopo total planejado para a entrega final.*
+**Banco de dados.** Para criar o banco do zero em um projeto Supabase novo (de preferência só para testes), rode `supabase/setup_completo.sql` no SQL Editor e siga o passo a passo de `docs/etapa-07.md` (seção 3). Os dados de teste e as chaves ficam só no `.env.local`, que não é versionado.
+
+## Funcionalidades Implementadas
+*O projeto evolui por etapas (ver a seção de cada etapa abaixo); as funcionalidades abaixo já estão no código.*
 * **Módulo de Autenticação:** Login seguro, recuperação e redefinição de senha.
 * **Coleta de Anamnese:** Formulário clínico para triagem do paciente.
 * **Agendamento Integrado:** Interface de calendário para visualização e marcação de consultas.
 * **Área de Membros (Cursos):** Player educacional para os pais assistirem aos módulos de nutrição.
-* **Diário Alimentar:** Área para registro rápido de novos alimentos introduzidos.
+* **Diário Alimentar:** Área para registro rápido de novos alimentos introduzidos, com filtros e busca.
+* **Assinatura e pagamento:** planos com Pix e cartão (parcelado), cupom de desconto, renovação automática e cancelamento, pelo Mercado Pago.
+* **Chat e acompanhamento:** conversa com a nutricionista, devolutivas semanais e plano alimentar.
+* **Painel da nutricionista:** gestão de pacientes, agenda (com sincronização com o Google Agenda) e cupons de desconto (CRUD completo pela API REST).
+* **Privacidade (LGPD):** aceite de termos, política de privacidade e consentimentos, com trilha de auditoria.
 
 ## Limitações Conhecidas (Fase Atual)
-* **Pagamentos em ambiente de teste:** a cobrança (Pix e cartão) usa o ambiente de testes do provedor de pagamentos; cobranças reais só passam a existir depois da configuração de produção.
+* **Ambiente de testes sem pagamento e e-mail:** o `.env.local` do banco de testes não tem as credenciais do Mercado Pago nem do Resend, então o checkout e o envio de e-mails ficam desligados nesse ambiente. A produção usa as credenciais reais.
+* **Chaves estrangeiras só no banco de testes:** na produção o vínculo entre `profiles` e as demais tabelas é lógico (por e-mail); ver `docs/etapa-07.md`, seção 2.3.
 * **Testes automatizados:** cobrem as regras de validação e de cálculo (diário, anamnese, cupom, parcelas, calendário). Não há testes automatizados de interface (ponta a ponta).
 * **Chaves e dados de teste:** o repositório não inclui chaves; é preciso preencher o `.env.local` a partir do `.env.example`.
 
@@ -40,8 +47,9 @@ Requisitos: Node.js 22.18 ou superior (testado com 24).
 * `docs/evidencias.md`: índice das evidências de cada etapa.
 * `docs/etapa-03.md`: relatório da interface responsiva, com as evidências em `docs/evidencias/etapa-03/`.
 * `docs/etapa-04.md`: funcionalidades interativas, matriz de evidências e testes, com as evidências em `docs/evidencias/etapa-04/`.
-* `docs/etapa-06.md`: API REST de cupons (endpoints, exemplos, códigos HTTP, validações e coleção Postman em `docs/api/`), com as evidências em `docs/evidencias/etapa-06/`.
 * `docs/etapa-05.md`: modularização do front-end e comunicação assíncrona (consulta, submissão, carregamento, sucesso e erro), com as evidências em `docs/evidencias/etapa-05/`.
+* `docs/etapa-06.md`: API REST de cupons (endpoints, exemplos, códigos HTTP, validações e coleção Postman em `docs/api/`), com as evidências em `docs/evidencias/etapa-06/`.
+* `docs/etapa-07.md`: persistência de dados (modelo do banco, entidades e relacionamentos, criação do banco, exemplos de CRUD, validações e erros de persistência), com as evidências em `docs/evidencias/etapa-07/`.
 
 ---
 
@@ -92,3 +100,10 @@ O projeto foi desenvolvido garantindo alta acessibilidade (a11y) e semântica we
 * **Coleção para teste:** `docs/api/nutrindo-em-casa.postman_collection.json` (e o ambiente `.postman_environment.json`).
 * **Testes:** `npm test` executa `tests/cupons.test.ts` (17 casos: validação, códigos HTTP e erros de persistência).
 * **Relatório:** `docs/etapa-06.md` (como executar, endpoints, exemplos de requisição e resposta, matriz de evidências), com as evidências em `docs/evidencias/etapa-06/`.
+
+## Entrega - Etapa 07 (Persistência de Dados)
+* **Banco:** PostgreSQL no Supabase, escolhido pelos dados relacionados, pelas restrições no próprio banco e pelas operações atômicas (justificativa em `docs/etapa-07.md`).
+* **Modelo:** 15 tabelas; `profiles` se liga a oito tabelas filhas (faturas, anamneses, diário, agenda, chat, devolutivas, prescrição e aceites) pelo e-mail, com diagrama entidade-relacionamento no relatório.
+* **Criar o banco:** `supabase/setup_completo.sql` (esquema completo), `supabase/teste/fks_ambiente_teste.sql` (chaves estrangeiras, só no ambiente de testes, com trava) e `supabase/seed_nutri_teste.sql` (conta da nutricionista de teste).
+* **CRUD e erros:** exemplos pela API, em SQL e pelo código do servidor; validação no servidor e no banco; erros do PostgreSQL (`23505`, `23514`, `23503`) traduzidos para respostas claras.
+* **Relatório:** `docs/etapa-07.md`, com as evidências em `docs/evidencias/etapa-07/`.

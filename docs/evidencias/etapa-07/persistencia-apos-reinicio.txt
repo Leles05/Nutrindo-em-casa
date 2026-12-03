@@ -1,0 +1,18 @@
+Persistência entre reinicializações: um cupom criado antes de parar o servidor continua no banco depois de subir o servidor de novo.
+Banco: PostgreSQL (Supabase, projeto de testes). Servidor: npm run dev. <uuid> = id omitido.
+
+1 Antes de parar o servidor
+  POST /api/cupons {"codigo":"REINICIO07","percentual":12,"limiteUsos":3}
+  -> 201 | Cupom REINICIO07 (12%) criado com sucesso!
+
+2 Servidor parado (processo encerrado; porta 3000 livre) e iniciado de novo com npm run dev
+
+3 Depois de reiniciar (processo novo, sem nenhum dado em memória)
+  GET /api/cupons/<uuid>
+  -> 200 | codigo=REINICIO07 percentual=12 limiteUsos=3 usosAtuais=0 status=ativo
+  GET /api/cupons
+  -> 200 | total=1 | contém REINICIO07: true
+
+4 Limpeza
+  DELETE /api/cupons/<uuid>
+  -> 200 | Cupom REINICIO07 excluído com sucesso.

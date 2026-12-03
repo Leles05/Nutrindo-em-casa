@@ -12,6 +12,7 @@
 | 04 | Interatividade com JavaScript | [`etapa-04.md`](etapa-04.md) | [`evidencias/etapa-04/`](evidencias/etapa-04/) — 14 capturas e [`../tests/etapa-04.test.ts`](../tests/etapa-04.test.ts) — 14 testes | `etapa-04` |
 | 05 | Modularização e comunicação assíncrona | [`etapa-05.md`](etapa-05.md) | [`evidencias/etapa-05/`](evidencias/etapa-05/) — respostas da API, estados da tela e [`../tests/apiClient.test.ts`](../tests/apiClient.test.ts) — 15 testes | `etapa-05` |
 | 06 | API REST da aplicação | [`etapa-06.md`](etapa-06.md) | [`evidencias/etapa-06/`](evidencias/etapa-06/), coleção [`api/`](api/) e [`../tests/cupons.test.ts`](../tests/cupons.test.ts) — 17 testes | `etapa-06` |
+| 07 | Persistência de dados (banco e CRUD) | [`etapa-07.md`](etapa-07.md) | [`evidencias/etapa-07/`](evidencias/etapa-07/) — persistência dos cupons e entidades relacionadas no banco de testes | `etapa-07` |
 
 Documentos de apoio: [`arquitetura.md`](arquitetura.md) (como o sistema é construído e por quê).
 
@@ -70,6 +71,17 @@ A relação requisito → arquivo → evidência está na matriz de [`etapa-05.m
 
 A relação requisito → arquivo → evidência está na matriz de [`etapa-06.md`](etapa-06.md#7-matriz-de-evidências).
 
+## 3.3 Etapa 07 — persistência de dados
+
+| Arquivo | O que comprova |
+|---|---|
+| [`persistencia-cupons.txt`](evidencias/etapa-07/persistencia-cupons.txt) | CRUD pela API com a tabela conferida no banco a cada passo; duplicidade (409) e `CHECK` (400) também recusados pelo banco |
+| [`persistencia-apos-reinicio.txt`](evidencias/etapa-07/persistencia-apos-reinicio.txt) | Persistência entre reinicializações: cupom criado antes de parar o servidor, lido depois de iniciá-lo de novo |
+| [`entidades-relacionadas.txt`](evidencias/etapa-07/entidades-relacionadas.txt) | `profiles` com `faturas`, `anamneses` e `diario_refeicoes`: criar, ler com relacionamento, alterar e excluir; chaves estrangeiras recusando dados órfãos |
+| [`schema-visualizer-detalhe.png`](evidencias/etapa-07/schema-visualizer-detalhe.png) | Recorte do Schema Visualizer do Supabase (banco de testes) com as chaves estrangeiras de `user_email` para `profiles.email` |
+
+A relação requisito → arquivo → evidência está na matriz de [`etapa-07.md`](etapa-07.md#8-matriz-de-evidências).
+
 ## 4. Como reproduzir
 
 ```bash
@@ -104,5 +116,5 @@ Para cada nova etapa:
 ### Pendências já identificadas para a próxima etapa
 
 - Estender o conjunto completo de operações por id (hoje só em cupons) aos demais recursos da API, se necessário (a Etapa 06 documenta o contrato do recurso de cupons).
-- Separar um banco só para desenvolvimento e testes.
+- Banco de testes separado: criado na Etapa 07 (`supabase/setup_completo.sql`); falta usá-lo também no dia a dia de desenvolvimento e conferir registros órfãos antes de aplicar as chaves estrangeiras na produção.
 - Atualizar o `README.md` (funcionalidades atuais, tecnologias reais e instruções de execução).

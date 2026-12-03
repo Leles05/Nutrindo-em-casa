@@ -81,7 +81,9 @@ docs/                       # Documentação e evidências de cada etapa
 | `aceites_termos` | Trilha de auditoria do aceite (versão, data, IP, navegador) |
 | `google_integracao` | Conexão com o Google da nutricionista (token só no servidor) |
 
-As alterações do esquema estão em `supabase/migrations/` (aplicadas em ordem).
+As alterações do esquema estão em `supabase/migrations/` (aplicadas em ordem). Para criar um banco novo de uma vez, use `supabase/setup_completo.sql`.
+
+**Relacionamentos (Etapa 07).** `profiles` é a tabela pai: oito tabelas se ligam a ela pelo e-mail (`user_email` → `profiles.email`). No banco de **testes** o PostgreSQL impõe essas chaves estrangeiras (`supabase/teste/fks_ambiente_teste.sql`, com trava que impede rodá-lo em produção). Na **produção** o vínculo é lógico, mantido pelo código, até que se confira que não há registros órfãos. Detalhes, diagrama e regras de exclusão em `docs/etapa-07.md`.
 
 ## 6. Endpoints da API
 

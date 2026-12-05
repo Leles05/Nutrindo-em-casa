@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { mensagemDoErro } from "@/lib/apiClient";
 import {
+  atualizarCupom as apiAtualizarCupom,
   criarCupom as apiCriarCupom,
   definirCupomAtivo,
   excluirCupom as apiExcluirCupom,
   listarCupons,
   type CupomPainel,
+  type DadosDoCupom,
   type NovoCupom,
 } from "@/lib/cuponsClient";
 
@@ -18,7 +20,7 @@ export interface ResultadoAcao {
 }
 
 /**
- * Estado e ações da tela de cupons (Etapa 05).
+ * Estado e ações da tela de cupons (Etapas 05 e 08).
  *
  *  carregando → a lista está sendo buscada
  *  salvando   → um cadastro está sendo enviado
@@ -83,6 +85,20 @@ export function useCupons() {
     [carregar]
   );
 
+  /** Altera o cupom inteiro (PUT) e troca a linha da lista pelo que o servidor devolveu. */
+  const editar = useCallback(async (id: string, dados: DadosDoCupom): Promise<ResultadoAcao> => {
+    setSalvando(true);
+    try {
+      const r = await apiAtualizarCupom(id, dados);
+      setCupons((lista) => lista.map((c) => (c.id === id ? r.cupom : c)));
+      return { ok: true, mensagem: r.message || `Cupom ${r.cupom.codigo} atualizado com sucesso.` };
+    } catch (e) {
+      return { ok: false, mensagem: mensagemDoErro(e) };
+    } finally {
+      setSalvando(false);
+    }
+  }, []);
+
   const alternarAtivo = useCallback(async (cupom: CupomPainel): Promise<ResultadoAcao> => {
     try {
       await definirCupomAtivo(cupom.id, !cupom.ativo);
@@ -105,5 +121,5 @@ export function useCupons() {
     }
   }, []);
 
-  return { cupons, carregando, salvando, erro, carregar, criar, alternarAtivo, excluir };
+  return { cupons, carregando, salvando, erro, carregar, criar, editar, alternarAtivo, excluir };
 }

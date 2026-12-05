@@ -31,14 +31,17 @@ src/
 │   ├── pagamento/          # Checkout (Pix e cartão)
 │   └── login, termos, privacidade, criar-senha, ...
 ├── components/             # Componentes compartilhados (TermosGate, Sidebar, ...)
+│   └── cupons/             # Painel de cupons em componentes: CuponsPainel, CupomLista, CupomDetalhe, CupomFormulario, ... (Etapa 08)
 ├── hooks/                  # Estado das telas
 │   ├── useAuthGuard.ts     # Proteção de páginas e encerramento de sessão
-│   └── useCupons.ts        # Lista, carregando, erro e ações dos cupons (Etapa 05)
+│   ├── useCupons.ts        # Lista, carregando, erro e ações dos cupons (Etapas 05 e 08)
+│   └── useCupomDetalhe.ts  # Um cupom buscado por id, com carregando e erro (Etapa 08)
 └── lib/                    # Regras de negócio e integrações (sem tela)
     ├── auth.ts             # Valida o token no servidor, papel (nutri/cliente)
     ├── planos.ts           # Fonte única de preços (Pix e cartão) e parcelas
     ├── cupons.ts, assinatura.ts          # Cupons e situação do acesso
     ├── cuponsServico.ts, cuponsValidacao.ts  # CRUD de cupons: regras, códigos HTTP e validação (Etapa 06)
+    ├── cuponsFormulario.ts, cuponsApresentacao.ts  # Formulário de cupom (validação por campo) e textos da tela, funções puras (Etapa 08)
     ├── apiClient.ts, cuponsClient.ts     # Navegador → API: fetch com timeout, erros padronizados e operações de cupom (Etapa 05)
     ├── mercadopago.ts, mpPedidos.ts, mpPayloads.ts   # Mercado Pago: API, pedidos e regras puras
     ├── pagamentosWebhook.ts, pagamentosEstado.ts     # Avisos do Mercado Pago (webhook)
@@ -53,6 +56,8 @@ docs/                       # Documentação e evidências de cada etapa
 ```
 
 **Camadas.** (1) *Interface* (`app/**/page.tsx`) → (2) *Rotas de API* (`app/api/**/route.ts`: autenticam, validam a entrada e respondem JSON) → (3) *Regras e integrações* (`lib/`) → (4) *Banco* (Supabase). As regras que não dependem de tela ficam em `lib/` para poderem ser reaproveitadas e testadas.
+
+**Front-end em componentes (Etapa 08).** No painel de cupons, o caminho no navegador é *componente → hook → `cuponsClient` → `apiClient` → API*. O contêiner (`CuponsPainel`) guarda a lista (hook `useCupons`) e qual tela está aberta; os componentes de apresentação recebem dados por props e avisam o pai por funções recebidas por prop; nenhum componente chama `fetch`. A explicação completa está em [`etapa-08.md`](etapa-08.md).
 
 ## 4. Autenticação e autorização
 
@@ -166,6 +171,8 @@ A nutricionista conecta o Google no painel. Ao marcar uma consulta, a API cria o
 | **Token JWT validado no servidor** | Sessão revogável e papéis confiáveis | Sessão por cookie (previsto na proposta) |
 | **Token do cartão gerado no navegador** (MP.js) | Número e CVV nunca passam pelo nosso servidor nem ficam guardados | Enviar os dados do cartão ao servidor |
 | **Regras puras em `lib/` e `validation.ts`** | Podem ser testadas sem tela nem banco | Regras dentro dos componentes |
+| **Formulário de cupom reutiliza as regras do servidor** (`lerCodigo`, `lerPercentual`, ...) | A regra existe em um lugar só; navegador e servidor não divergem | Duplicar a validação no componente |
+| **Painel de cupons em componentes com estado em hooks** | Reutilização (selo, exclusão, formulário), telas menores e lógica testável | Tudo no `page.tsx` de 3 mil linhas |
 | **Termos com versão e aceite auditável** | Prova de consentimento (dados de saúde de crianças) | Aceite só no cadastro |
 
 ## 9. Mudanças em relação à proposta inicial

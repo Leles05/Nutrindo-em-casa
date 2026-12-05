@@ -50,6 +50,7 @@ Requisitos: Node.js 22.18 ou superior (testado com 24) e um projeto Supabase.
 * `docs/etapa-05.md`: modularização do front-end e comunicação assíncrona (consulta, submissão, carregamento, sucesso e erro), com as evidências em `docs/evidencias/etapa-05/`.
 * `docs/etapa-06.md`: API REST de cupons (endpoints, exemplos, códigos HTTP, validações e coleção Postman em `docs/api/`), com as evidências em `docs/evidencias/etapa-06/`.
 * `docs/etapa-07.md`: persistência de dados (modelo do banco, entidades e relacionamentos, criação do banco, exemplos de CRUD, validações e erros de persistência), com as evidências em `docs/evidencias/etapa-07/`.
+* `docs/etapa-08.md`: aplicação com framework front-end (componentes React, comunicação entre eles, estado, consumo da API, carregamento, erros e formulários), com as evidências em `docs/evidencias/etapa-08/`.
 
 ---
 
@@ -107,3 +108,11 @@ O projeto foi desenvolvido garantindo alta acessibilidade (a11y) e semântica we
 * **Criar o banco:** `supabase/setup_completo.sql` (esquema completo), `supabase/teste/fks_ambiente_teste.sql` (chaves estrangeiras, só no ambiente de testes, com trava) e `supabase/seed_nutri_teste.sql` (conta da nutricionista de teste).
 * **CRUD e erros:** exemplos pela API, em SQL e pelo código do servidor; validação no servidor e no banco; erros do PostgreSQL (`23505`, `23514`, `23503`) traduzidos para respostas claras.
 * **Relatório:** `docs/etapa-07.md`, com as evidências em `docs/evidencias/etapa-07/`.
+
+## Entrega - Etapa 08 (Aplicação com Framework Front-end)
+* **Framework:** React 19 dentro do Next.js 16. O painel de cupons da nutricionista foi dividido em componentes (`src/components/cupons/`): contêiner (`CuponsPainel`), lista, detalhe, formulário (cadastro e edição no mesmo componente), selo de status, botão de exclusão e os estados da tela (carregando, erro e vazio).
+* **Estado e comunicação:** a lista e as ações ficam no hook `useCupons` e o detalhe em `useCupomDetalhe`; os componentes recebem dados por props e avisam o pai por funções recebidas por prop. Os componentes não chamam `fetch`: usam `cuponsClient.ts` (API própria da Etapa 06).
+* **Jornada completa:** consultar a lista (`GET`), visualizar um cupom (`GET /:id`), criar (`POST`), editar (`PUT`), ativar ou desativar (`PATCH`) e excluir com confirmação (`DELETE`), com a tela atualizada depois de cada operação.
+* **Carregamento, erros e formulários:** estados de carregamento, mensagens de erro com "Tentar novamente", validação campo a campo com as mesmas regras do servidor e erro do servidor junto do formulário.
+* **Testes:** `npm test` executa também `tests/cuponsTela.test.ts` (14 casos: formulário, textos da tela e as chamadas de consulta por id e edição); suíte completa com 123 testes.
+* **Relatório:** `docs/etapa-08.md` (inclui a explicação de como o React organiza componentes e estado), com as evidências em `docs/evidencias/etapa-08/`.

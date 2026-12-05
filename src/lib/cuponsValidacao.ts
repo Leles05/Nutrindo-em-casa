@@ -1,6 +1,8 @@
 /**
  * Validação das entradas do recurso /api/cupons (Etapa 06).
  * Funções puras: não conhecem HTTP nem banco, por isso são testadas isoladamente (tests/cupons.test.ts).
+ * Os leitores de campo (lerCodigo, lerPercentual...) também são usados pelo formulário do navegador
+ * (src/lib/cuponsFormulario.ts, Etapa 08): a mesma regra vale no cliente e no servidor.
  */
 import { normalizarCodigoCupom } from "@/lib/cupons";
 
@@ -27,14 +29,14 @@ export function idDeCupomValido(id: unknown): id is string {
 
 const vazio = (v: unknown) => v === undefined || v === null || v === "";
 
-function lerCodigo(v: unknown): Validacao<string> {
+export function lerCodigo(v: unknown): Validacao<string> {
   const codigo = normalizarCodigoCupom(v);
   if (!codigo) return { ok: false, mensagem: "Código do cupom é obrigatório." };
   if (codigo.length > CODIGO_MAX) return { ok: false, mensagem: `O código do cupom pode ter no máximo ${CODIGO_MAX} caracteres.` };
   return { ok: true, dados: codigo };
 }
 
-function lerPercentual(v: unknown): Validacao<number> {
+export function lerPercentual(v: unknown): Validacao<number> {
   const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   if (typeof n !== "number" || !Number.isInteger(n) || n < PERCENTUAL_MIN || n > PERCENTUAL_MAX) {
     return { ok: false, mensagem: `O percentual de desconto deve ser um número inteiro entre ${PERCENTUAL_MIN}% e ${PERCENTUAL_MAX}%.` };
@@ -42,7 +44,7 @@ function lerPercentual(v: unknown): Validacao<number> {
   return { ok: true, dados: n };
 }
 
-function lerLimite(v: unknown): Validacao<number | null> {
+export function lerLimite(v: unknown): Validacao<number | null> {
   if (vazio(v)) return { ok: true, dados: null };
   const n = typeof v === "string" ? Number(v) : v;
   if (typeof n !== "number" || !Number.isInteger(n) || n < 1) {
@@ -51,7 +53,7 @@ function lerLimite(v: unknown): Validacao<number | null> {
   return { ok: true, dados: n };
 }
 
-function lerValidade(v: unknown): Validacao<string | null> {
+export function lerValidade(v: unknown): Validacao<string | null> {
   if (vazio(v)) return { ok: true, dados: null };
   const data = String(v).split("T")[0];
   const real = /^\d{4}-\d{2}-\d{2}$/.test(data) && new Date(`${data}T00:00:00Z`).toISOString().startsWith(data);

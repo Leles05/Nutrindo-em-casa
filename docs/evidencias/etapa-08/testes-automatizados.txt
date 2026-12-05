@@ -1,0 +1,50 @@
+ETAPA 08 - verificações automáticas (05/12/2026)
+
+== node --test tests/cuponsTela.test.ts (testes desta etapa) ==
+▶ Formulário de cupom — validação campo a campo
+  ✔ valores corretos viram os dados da API (código em maiúsculas, números convertidos)
+  ✔ validade e limite vazios significam 'sem validade' e 'sem limite' (null)
+  ✔ cada campo inválido recebe a sua própria mensagem (todos de uma vez)
+  ✔ percentual com casa decimal ou texto não passa; o limite aceita só inteiro
+  ✔ a mesma regra do servidor: código com mais de 30 caracteres é recusado
+✔ Formulário de cupom — validação campo a campo
+▶ Formulário de cupom — preencher e comparar
+  ✔ valoresDoCupom devolve o cupom como texto de formulário (null vira vazio)
+  ✔ formularioAlterado só é verdadeiro quando algum campo mudou
+✔ Formulário de cupom — preencher e comparar
+▶ Textos da tela de cupons
+  ✔ formatarData converte AAAA-MM-DD sem mudar o dia e avisa quando não há validade
+  ✔ textoDeUsos e percentualDeUso: com limite e sem limite
+  ✔ todo status tem um rótulo em português
+✔ Textos da tela de cupons
+▶ Cliente da API — consulta individual e edição
+  ✔ obterCupom: GET /api/cupons/:id e devolve o cupom
+  ✔ obterCupom: cupom inexistente vira ErroApi 404 com a mensagem do servidor
+  ✔ atualizarCupom: PUT com o cupom inteiro (inclui ativo) e devolve o cupom salvo
+  ✔ atualizarCupom: código repetido (409) e rede caída chegam como erro com mensagem para o usuário
+✔ Cliente da API — consulta individual e edição
+ℹ tests 14
+ℹ suites 4
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 413.0487
+
+== npm test (suíte completa) - resumo ==
+ℹ tests 123
+ℹ suites 32
+ℹ pass 123
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+== npx tsc --noEmit ==
+sem erros de tipo
+
+== npx eslint (arquivos criados ou alterados nesta etapa) ==
+sem erros nem avisos
+
+== npm run build ==
+compilação de produção concluída sem erros (rota /nutri gerada)

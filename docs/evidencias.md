@@ -13,6 +13,7 @@
 | 05 | Modularização e comunicação assíncrona | [`etapa-05.md`](etapa-05.md) | [`evidencias/etapa-05/`](evidencias/etapa-05/) — respostas da API, estados da tela e [`../tests/apiClient.test.ts`](../tests/apiClient.test.ts) — 15 testes | `etapa-05` |
 | 06 | API REST da aplicação | [`etapa-06.md`](etapa-06.md) | [`evidencias/etapa-06/`](evidencias/etapa-06/), coleção [`api/`](api/) e [`../tests/cupons.test.ts`](../tests/cupons.test.ts) — 17 testes | `etapa-06` |
 | 07 | Persistência de dados (banco e CRUD) | [`etapa-07.md`](etapa-07.md) | [`evidencias/etapa-07/`](evidencias/etapa-07/) — persistência dos cupons e entidades relacionadas no banco de testes | `etapa-07` |
+| 08 | Aplicação com framework front-end | [`etapa-08.md`](etapa-08.md) | [`evidencias/etapa-08/`](evidencias/etapa-08/) — 11 capturas da jornada, roteiro com as chamadas à API e [`../tests/cuponsTela.test.ts`](../tests/cuponsTela.test.ts) — 14 testes | `etapa-08` |
 
 Documentos de apoio: [`arquitetura.md`](arquitetura.md) (como o sistema é construído e por quê).
 
@@ -82,6 +83,26 @@ A relação requisito → arquivo → evidência está na matriz de [`etapa-06.m
 
 A relação requisito → arquivo → evidência está na matriz de [`etapa-07.md`](etapa-07.md#8-matriz-de-evidências).
 
+## 3.4 Etapa 08 — aplicação com framework front-end
+
+| Arquivo | O que comprova |
+|---|---|
+| [`01-carregando-lista.jpg`](evidencias/etapa-08/01-carregando-lista.jpg) | Estado de carregamento da lista |
+| [`02-formulario-validacao.jpg`](evidencias/etapa-08/02-formulario-validacao.jpg) | Validação campo a campo no formulário |
+| [`03-cupom-criado-lista.jpg`](evidencias/etapa-08/03-cupom-criado-lista.jpg) | Criar: cupom na lista e aviso de sucesso |
+| [`04-carregando-detalhe.jpg`](evidencias/etapa-08/04-carregando-detalhe.jpg) | Estado de carregamento do detalhe |
+| [`05-detalhe-apos-edicao.jpg`](evidencias/etapa-08/05-detalhe-apos-edicao.jpg) | Editar (PUT): detalhe com os novos valores |
+| [`06-detalhe-desativado.jpg`](evidencias/etapa-08/06-detalhe-desativado.jpg) | Desativar a partir do detalhe |
+| [`07-lista-atualizada.jpg`](evidencias/etapa-08/07-lista-atualizada.jpg) | Lista refletindo a edição e a desativação |
+| [`08-erro-codigo-repetido.jpg`](evidencias/etapa-08/08-erro-codigo-repetido.jpg) | Erro 409 do servidor junto do formulário |
+| [`09-confirmar-exclusao.jpg`](evidencias/etapa-08/09-confirmar-exclusao.jpg) | Confirmação de exclusão no próprio lugar |
+| [`10-lista-vazia-apos-exclusao.jpg`](evidencias/etapa-08/10-lista-vazia-apos-exclusao.jpg) | Excluir (DELETE): lista vazia e aviso |
+| [`11-erro-de-conexao.jpg`](evidencias/etapa-08/11-erro-de-conexao.jpg) | Erro de comunicação com "Tentar novamente" |
+| [`jornada-no-navegador.txt`](evidencias/etapa-08/jornada-no-navegador.txt) | Roteiro da jornada com as chamadas à API de cada passo |
+| [`testes-automatizados.txt`](evidencias/etapa-08/testes-automatizados.txt) | 14 testes da etapa e 123 da suíte, tipos, lint e build |
+
+A relação requisito → arquivo → evidência está na matriz de [`etapa-08.md`](etapa-08.md#11-matriz-de-evidências).
+
 ## 4. Como reproduzir
 
 ```bash
@@ -98,7 +119,7 @@ npx tsc --noEmit               # checagem de tipos
 
 | Verificação | Resultado |
 |---|---|
-| Testes automatizados (`npm test`) | 14 testes, todos passando |
+| Testes automatizados (`npm test`) | 123 testes, todos passando |
 | Tipos (`npx tsc --noEmit`) | Sem erros |
 | Segredos no repositório | Nenhum; apenas `.env.example` (sem valores) |
 | Implantação | Vercel, a cada push em `main` |

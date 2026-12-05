@@ -26,6 +26,11 @@ export interface NovoCupom {
   limiteUsos: number | null;
 }
 
+/** Todos os campos editáveis de um cupom (o PUT substitui o cupom inteiro). */
+export interface DadosDoCupom extends NovoCupom {
+  ativo: boolean;
+}
+
 const BASE = "/api/cupons";
 
 /** CONSULTA (painel da nutricionista): todos os cupons cadastrados. */
@@ -37,6 +42,20 @@ export async function listarCupons(): Promise<CupomPainel[]> {
 /** SUBMISSÃO: cria um cupom. Devolve o cupom criado e a mensagem de sucesso do servidor. */
 export async function criarCupom(novo: NovoCupom): Promise<{ cupom?: CupomPainel; message?: string }> {
   return requisitar(BASE, { method: "POST", corpo: { ...novo, ativo: true } });
+}
+
+/** CONSULTA INDIVIDUAL: um cupom pelo id (GET /api/cupons/:id). */
+export async function obterCupom(id: string): Promise<CupomPainel> {
+  const r = await requisitar<{ cupom?: CupomPainel }>(`${BASE}/${encodeURIComponent(id)}`);
+  if (!r.cupom) throw new Error("Resposta sem cupom");
+  return r.cupom;
+}
+
+/** SUBMISSÃO: altera o cupom inteiro (PUT /api/cupons/:id). Devolve o cupom como ficou no banco. */
+export async function atualizarCupom(id: string, dados: DadosDoCupom): Promise<{ cupom: CupomPainel; message?: string }> {
+  const r = await requisitar<{ cupom?: CupomPainel; message?: string }>(`${BASE}/${encodeURIComponent(id)}`, { method: "PUT", corpo: dados });
+  if (!r.cupom) throw new Error("Resposta sem cupom");
+  return { cupom: r.cupom, message: r.message };
 }
 
 /** SUBMISSÃO: ativa ou desativa um cupom (PATCH /api/cupons/:id). */

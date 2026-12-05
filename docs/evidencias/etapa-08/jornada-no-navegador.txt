@@ -1,0 +1,55 @@
+ETAPA 08 - jornada no navegador (05/12/2026)
+Ambiente: npm run dev em http://localhost:3000, banco de TESTES (Supabase), conta da nutricionista de teste.
+Tela: /nutri, aba "Cupons de Desconto". Chamadas abaixo = log do servidor (next dev).
+Observação: em modo de desenvolvimento o React 19 (Strict Mode) monta cada componente duas vezes de propósito,
+por isso algumas buscas aparecem em dobro no log. Em produção cada busca é feita uma vez.
+
+1. CONSULTAR - abrir a aba
+   Tela: "Carregando cupons cadastrados..." (captura 01) e depois lista vazia com orientação.
+   GET /api/cupons                                  200
+
+2. CRIAR - validação no formulário (nenhuma chamada à API: o erro é barrado antes)
+   Código vazio + desconto 150 -> uma mensagem em cada campo (captura 02):
+   "Código do cupom é obrigatório." e "O percentual de desconto deve ser um número inteiro entre 1% e 99%."
+
+3. CRIAR - dados corretos: ETAPA08, 20%, validade 30/06/2027, limite 10 (digitado em minúsculas, enviado em maiúsculas)
+   Botão muda para "Salvando..."; depois o formulário fecha, o aviso "Cupom ETAPA08 (20%) criado com sucesso!" aparece
+   e a lista mostra o cupom: 20% OFF, 0 / 10, 30/06/2027, ATIVO (captura 03).
+   POST /api/cupons                                 201
+   GET  /api/cupons                                 200   (atualiza a lista)
+
+4. VISUALIZAR - botão "Ver"
+   Tela: "Carregando o cupom..." (captura 04) e depois o detalhe: código, 20% OFF, validade, usos 0 / 10,
+   criado em 05/12/2026, "Habilitado no checkout", barra de uso.
+   GET /api/cupons/{id}                             200   (primeira chamada: 4,2 s por compilar a rota; depois ~0,4 s)
+
+5. EDITAR - botão "Editar" no detalhe
+   Formulário "Editar Cupom" já preenchido; "Salvar alterações" só habilita após mudar algo.
+   Desconto 20 -> 25 e limite 10 -> 50. Aviso "Cupom atualizado com sucesso." e volta ao detalhe: 25% OFF, 0 / 50 (captura 05).
+   PUT  /api/cupons/{id}                            200
+   GET  /api/cupons/{id}                            200   (o detalhe reabre e busca de novo)
+
+6. ATIVAR / DESATIVAR - botão "Desativar" no detalhe
+   Aviso "Cupom ETAPA08 desativado."; selo DESATIVADO e "Situação: Desativado" (captura 06).
+   PATCH /api/cupons/{id}                           200
+   GET   /api/cupons/{id}                           200   (busca de novo para mostrar a situação real)
+   Voltar para a lista: a linha mostra 25% OFF, 0 / 50, DESATIVADO (captura 07), sem nova busca de lista.
+
+7. ERRO DO SERVIDOR - criar outro cupom com o mesmo código ETAPA08
+   O servidor recusa e a mensagem aparece junto do formulário, com os valores mantidos (captura 08):
+   "Já existe um cupom com o código "ETAPA08". Escolha outro código."
+   POST /api/cupons                                 409
+
+8. EXCLUIR - lixeira na lista
+   Primeiro clique: aparecem "Confirmar exclusão" e "Cancelar" no próprio lugar (captura 09).
+   Confirmar: aviso "Cupom ETAPA08 excluído com sucesso.", contador volta a 0 e a lista fica vazia (captura 10).
+   DELETE /api/cupons/{id}                          200
+
+9. ERRO DE COMUNICAÇÃO - simulado
+   O fetch da página foi trocado por uma versão que falha nas chamadas de cupons (equivale a internet caída).
+   Ao abrir a aba: "Não foi possível carregar os cupons. Sem conexão com o servidor. Verifique sua internet e tente novamente."
+   com o botão "Tentar novamente" (captura 11). O fetch foi restaurado e o botão voltou a mostrar a lista vazia.
+   GET /api/cupons                                  200   (só a chamada do "Tentar novamente" chegou ao servidor)
+
+Resultado: consultar, visualizar, criar, editar, ativar/desativar e excluir funcionaram pela API própria.
+Ao final, o banco de testes ficou sem cupons.

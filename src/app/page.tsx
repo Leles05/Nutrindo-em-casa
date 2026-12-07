@@ -58,30 +58,49 @@ export default function PaginaInicialLanding() {
     }
   ];
 
+  // Depoimentos reais de famílias atendidas. Por proteção das crianças (ver "Fotos, vídeos e registros da criança"
+  // nos Termos), cada um mostra só o responsável, o sexo e a idade: sem nome nem iniciais da criança.
+  // Os nomes que vinham abreviados com asterisco no texto original foram trocados por "meu filho" / "minha filha".
   const depoimentos = [
     {
-      nome: "Mariana S.",
-      parentesco: "mãe do P.S. 3 anos",
-      foto: "MS",
+      nome: "Mãe de menino, 6 anos",
+      parentesco: "Acompanhamento há quase 1 ano",
+      foto: "M",
       cor: "from-[#4C6C54] to-[#689373]",
       texto:
-        "Meu filho só aceitava biscoito e macarrão puro. Em 4 semanas de aplicação das técnicas da Dra. Laís, conseguimos colocar brócolis no prato de apoio sem choro! As refeições voltaram a ser um momento de paz na nossa casa."
+        "Quando meu filho começou a fazer terapia alimentar com a Laís, ele só comia pão com margarina o dia todo, não aceitava outros alimentos, só bolachas e chá mate. Depois de algumas sessões e hoje com ela há quase 1 ano, ele já come frutas, aceita comer macarrão, tem interesse em experimentar outros alimentos, pede pra provar, coisa que nunca acontecia, depois de só comer pizza com queijo, tem aceitado comer outros sabores. O acompanhamento mudou totalmente a alimentação dele e me ajudou a entender ele em casa."
     },
     {
-      nome: "Rodrigo M.",
-      parentesco: "pai da J.M. 5 anos",
-      foto: "RM",
+      nome: "Mãe de menino, 5 anos",
+      parentesco: "Em acompanhamento",
+      foto: "M",
       cor: "from-[#EB6D57] to-[#f29382]",
       texto:
-        "A anamnese abriu meus olhos sobre as texturas que incomodavam minha filha. O diário alimentar nos dá clareza diária de pequenas conquistas. Não é milagre, é método e paciência orientada."
+        "Meu filho nunca aceitava comer nenhum tipo de fruta, não queria experimentar novos alimentos, mesmo eu sempre oferecendo. Na segunda terapia ele aceitou provar laranja e suco de laranja com a doutora pela primeira vez e gostou. Em casa me pediu para cortar pra ele, isso nunca tinha acontecido. Ele hoje continua em acompanhamento e tem evoluído muito."
     },
     {
-      nome: "Camila V.",
-      parentesco: "mãe do L.V. 2 anos",
-      foto: "CV",
+      nome: "Pai de menina, 6 anos",
+      parentesco: "Família atendida",
+      foto: "P",
       cor: "from-emerald-600 to-teal-700",
       texto:
-        "Melhor investimento que fizemos. Saber o passo a passo exato do que fazer na hora do almoço tirou todo o estresse da nossa mesa. O acompanhamento da Dra. Laís é de um acolhimento raro."
+        "Eu e a mãe dela tentamos de tudo, receitas da internet e nada resolvia. Minha filha chorava só de ver cenoura, beterraba, hoje ela come e pede pra comer. A Laís me ajudou a ver uma forma diferente de alimentar a minha filha e entender que ela tinha um jeito diferente de se expressar."
+    },
+    {
+      nome: "Mãe de dois meninos, 12 e 10 anos",
+      parentesco: "Família atendida",
+      foto: "M",
+      cor: "from-[#4C6C54] to-[#689373]",
+      texto:
+        "Ela tem muito cuidado com os meninos e sempre traz novas ideias pra ajudar eles com os alimentos. Vi meu filho pela primeira vez aceitando experimentar um alimento sem conhecer, quando ela fez a experiência do trem dos alimentos."
+    },
+    {
+      nome: "Mãe de menina, 9 anos",
+      parentesco: "Família atendida",
+      foto: "M",
+      cor: "from-[#EB6D57] to-[#f29382]",
+      texto:
+        "Minha filha não conseguia comer sozinha e sempre tinha resistência para frutas e legumes. Quando ela começou a terapia com a Laís, a Laís trouxe várias formas diferentes dos alimentos e hoje minha filha come até mocotó."
     }
   ];
 
@@ -289,7 +308,7 @@ export default function PaginaInicialLanding() {
               <div className="pt-2 text-xs text-slate-600 italic bg-amber-50/70 p-3 rounded-xl border border-amber-200/60 flex items-start gap-2">
                 <span className="text-amber-500 font-serif text-lg leading-none">“</span>
                 <span className="text-[11px] leading-relaxed">
-                  Depois de meses de angústia nas refeições, em 3 semanas com o método meu filho experimentou brócolis e cenoura pela primeira vez sem choro!
+                  A Laís me ajudou a ver uma forma diferente de alimentar a minha filha e entender que ela tinha um jeito diferente de se expressar. — pai de menina, 6 anoso!
                 </span>
               </div>
             </div>
@@ -511,11 +530,12 @@ export default function PaginaInicialLanding() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Cinco cards: em linhas de 3, 2 ou 1, sempre centralizados (o último nunca fica solto à esquerda) */}
+          <div className="flex flex-wrap justify-center gap-6">
             {depoimentos.map((dep, index) => (
               <div
                 key={index}
-                className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   {/* ESTRELAS E ÍCONE DE CITAÇÃO */}

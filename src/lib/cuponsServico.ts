@@ -5,12 +5,22 @@
  *   rota (HTTP, autenticação)  →  cuponsServico (regras + status HTTP)  →  tabela `cupons` (Supabase/PostgreSQL)
  * As rotas não conhecem SQL e o banco não conhece HTTP; trocar o banco mexe só neste arquivo.
  *
+ * Quem criou, alterou, ativou, desativou ou excluiu um cupom fica no histórico (src/lib/cuponsHistorico.ts);
+ * `ator` é o e-mail da nutricionista que fez a ação.
+ *
  * Toda função devolve { status, corpo }. O corpo segue sempre o mesmo formato:
  *   sucesso:  { success: true,  ...dados }
  *   erro:     { success: false, message: "..." }
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buscarCupom, cupomParaPainel, type CupomRow } from "@/lib/cupons";
+import {
+  diferencasDoCupom,
+  eventoDaAlteracao,
+  listarHistorico,
+  registrarEvento,
+  retratoDoCupom,
+} from "@/lib/cuponsHistorico";
 import {
   idDeCupomValido,
   paraColunas,
@@ -60,7 +70,7 @@ export async function obterCupom(admin: SupabaseClient, id: string): Promise<Res
 }
 
 /** POST /api/cupons */
-export async function criarCupom(admin: SupabaseClient, entrada: unknown): Promise<RespostaApi> {
+export async function criarCupom(admin: SupabaseClient, entrada: unknown, ator = "sistema"): Promise<RespostaApi> {
   const v = validarCupomCompleto(entrada);
   if (!v.ok) return erro(400, v.mensagem);
   if (await buscarCupom(admin, v.dados.codigo)) {
@@ -68,6 +78,7 @@ export async function criarCupom(admin: SupabaseClient, entrada: unknown): Promi
   }
   const { data, error } = await admin.from("cupons").insert([paraColunas(v.dados)]).select().single();
   if (error || !data) return falhaDoBanco("salvar o cupom", error);
+  await registrarEvento(admin, { cupomId: (data as CupomRow).id, codigo: (data as CupomRow).codigo, evento: "criado", por: ator, detalhes: retratoDoCupom(data as CupomRow) });
   const cupom = cupomParaPainel(data as CupomRow);
   return ok({ message: `Cupom ${cupom.codigo} (${cupom.percentual}%) criado com sucesso!`, cupom }, 201);
 }
@@ -77,7 +88,8 @@ export async function atualizarCupom(
   admin: SupabaseClient,
   id: string,
   entrada: unknown,
-  modo: "PUT" | "PATCH"
+  modo: "PUT" | "PATCH",
+  ator = "sistema"
 ): Promise<RespostaApi> {
   if (!idDeCupomValido(id)) return erro(400, ID_INVALIDO);
   const v = modo === "PUT" ? validarCupomCompleto(entrada) : validarCupomParcial(entrada);
@@ -94,16 +106,33 @@ export async function atualizarCupom(
 
   const { data, error } = await admin.from("cupons").update(paraColunas(v.dados)).eq("id", id).select().single();
   if (error || !data) return falhaDoBanco("atualizar o cupom", error);
+  const mudou = diferencasDoCupom(atual, data as CupomRow);
+  const evento = eventoDaAlteracao(mudou);
+  if (evento) {
+    await registrarEvento(admin, { cupomId: atual.id, codigo: (data as CupomRow).codigo, evento, por: ator, detalhes: { mudancas: mudou } });
+  }
   return ok({ message: "Cupom atualizado com sucesso.", cupom: cupomParaPainel(data as CupomRow) });
 }
 
 /** DELETE /api/cupons/:id */
-export async function excluirCupom(admin: SupabaseClient, id: string): Promise<RespostaApi> {
+export async function excluirCupom(admin: SupabaseClient, id: string, ator = "sistema"): Promise<RespostaApi> {
   if (!idDeCupomValido(id)) return erro(400, ID_INVALIDO);
   const { cupom, error: erroBusca } = await buscarPorId(admin, id);
   if (erroBusca) return falhaDoBanco("consultar o cupom", erroBusca);
   if (!cupom) return erro(404, NAO_ENCONTRADO);
   const { error } = await admin.from("cupons").delete().eq("id", id);
   if (error) return falhaDoBanco("excluir o cupom", error);
+  await registrarEvento(admin, { cupomId: cupom.id, codigo: cupom.codigo, evento: "excluido", por: ator, detalhes: retratoDoCupom(cupom) });
   return ok({ message: `Cupom ${cupom.codigo} excluído com sucesso.` });
+}
+
+/**
+ * GET /api/cupons/:id/historico — quem mexeu no cupom e onde ele foi usado, do mais recente para o mais antigo.
+ * Funciona também para um cupom já excluído (o histórico fica guardado). `disponivel: false` = tabela ainda não criada.
+ */
+export async function obterHistoricoDoCupom(admin: SupabaseClient, id: string): Promise<RespostaApi> {
+  if (!idDeCupomValido(id)) return erro(400, ID_INVALIDO);
+  const r = await listarHistorico(admin, id);
+  if (r.falhou) return erro(500, "Erro ao consultar o histórico do cupom no banco de dados.");
+  return ok({ historico: r.linhas, disponivel: r.disponivel });
 }

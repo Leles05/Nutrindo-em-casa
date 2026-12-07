@@ -38,6 +38,7 @@ import {
   VALOR_MINIMO_COBRANCA,
 } from "@/lib/planos";
 import { buscarCupom, consumirCupom, devolverCupom, mensagemDoStatus, statusDoCupom } from "@/lib/cupons";
+import { POR_CHECKOUT, registrarEvento } from "@/lib/cuponsHistorico";
 import { liberarAcessoPosPagamento, urlDoSite } from "@/lib/acesso";
 import { registrarAceite, TERMOS_VERSAO } from "@/lib/termos";
 import { criarTokenCompra } from "@/lib/tokenCompra";
@@ -75,6 +76,7 @@ function celularValido(valor: string) {
 
 export async function POST(request: Request) {
   let cupomConsumido: string | null = null;
+  let cupomConsumidoId: string | null = null; // id do cupom, para o histórico de usos
   let pedidoCriadoId: string | null = null;
   let pedidoFoiPago = false; // pedido já aprovado: para desfazer é preciso ESTORNAR, não cancelar
   let pagamentoDaAssinatura: string | null = null; // cobrança já feita da assinatura criada
@@ -192,6 +194,7 @@ export async function POST(request: Request) {
       const consumido = await consumirCupom(admin, cupomInformado);
       if (!consumido) return erro("Este cupom não está mais disponível.");
       cupomConsumido = consumido.codigo;
+      cupomConsumidoId = cupom.id;
       percentualCupom = consumido.percentual;
     }
 
@@ -404,6 +407,22 @@ export async function POST(request: Request) {
     }
 
     // Compra concluída: a partir daqui nada é desfeito
+    // Histórico do cupom: onde ele foi usado (só plano, forma de pagamento e valores; nada do cliente)
+    if (cupomConsumido && cupomConsumidoId) {
+      await registrarEvento(admin, {
+        cupomId: cupomConsumidoId,
+        codigo: cupomConsumido,
+        evento: "usado",
+        por: POR_CHECKOUT,
+        detalhes: {
+          plano: PLANOS[plano as keyof typeof PLANOS]?.nome ?? plano,
+          forma: billingType === "PIX" ? "Pix" : "Cartão de crédito",
+          parcelas,
+          percentual: percentualCupom,
+          valorFinal: valorCobrado,
+        },
+      });
+    }
     cupomConsumido = null;
     pedidoCriadoId = null;
     assinaturaCriadaId = null;

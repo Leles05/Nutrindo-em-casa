@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     const ctx = await exigirNutri(request);
     if (ehResposta(ctx)) return ctx;
     if (!isSupabaseConfigured()) return naoConfigurado();
-    return json(await criarCupom(getSupabaseAdmin(), await lerJson(request)));
+    return json(await criarCupom(getSupabaseAdmin(), await lerJson(request), ctx.email));
   } catch (err) {
     console.error("Erro em POST /api/cupons:", err);
     return NextResponse.json({ success: false, message: "Erro interno" }, { status: 500 });

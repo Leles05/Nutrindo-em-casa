@@ -7,6 +7,7 @@ import type { CupomPainel } from "@/lib/cuponsClient";
 import { formatarCriacao, formatarData, percentualDeUso, textoDeUsos } from "@/lib/cuponsApresentacao";
 import CupomStatus from "@/components/cupons/CupomStatus";
 import BotaoExcluir from "@/components/cupons/BotaoExcluir";
+import CupomHistorico from "@/components/cupons/CupomHistorico";
 import { Carregando, ErroComTentarNovamente } from "@/components/cupons/EstadoDaTela";
 
 interface Props {
@@ -116,6 +117,8 @@ export default function CupomDetalhe({ id, onVoltar, onEditar, onAlternarAtivo, 
         </button>
         <BotaoExcluir comTexto onConfirmar={() => onExcluir(cupom)} />
       </div>
+
+      <CupomHistorico key={cupom.id} id={cupom.id} />
     </div>
   );
 }

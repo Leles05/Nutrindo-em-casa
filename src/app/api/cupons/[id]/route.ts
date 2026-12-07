@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import { ehResposta, exigirNutri } from "@/lib/auth";
 import { atualizarCupom, excluirCupom, obterCupom, type RespostaApi } from "@/lib/cuponsServico";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
@@ -13,14 +14,14 @@ const erroInterno = (rota: string, err: unknown) => {
   return NextResponse.json({ success: false, message: "Erro interno" }, { status: 500 });
 };
 
-/** Autentica a nutricionista e confere o banco; devolve o cliente do banco ou a resposta de erro. */
-async function preparar(request: Request) {
+/** Autentica a nutricionista e confere o banco; devolve o cliente do banco e o e-mail dela, ou a resposta de erro. */
+async function preparar(request: Request): Promise<{ admin: SupabaseClient; email: string } | NextResponse> {
   const ctx = await exigirNutri(request);
   if (ehResposta(ctx)) return ctx;
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ success: false, message: "Banco de dados não configurado." }, { status: 503 });
   }
-  return getSupabaseAdmin();
+  return { admin: getSupabaseAdmin(), email: ctx.email };
 }
 
 /** Lê o corpo JSON; corpo ausente ou quebrado vira `undefined` (a validação responde 400). */
@@ -35,9 +36,9 @@ async function lerJson(request: Request): Promise<unknown> {
 // GET /api/cupons/:id — consulta individual (somente nutricionista)
 export async function GET(request: Request, { params }: Contexto) {
   try {
-    const admin = await preparar(request);
-    if (ehResposta(admin)) return admin;
-    return json(await obterCupom(admin, (await params).id));
+    const p = await preparar(request);
+    if (ehResposta(p)) return p;
+    return json(await obterCupom(p.admin, (await params).id));
   } catch (err) {
     return erroInterno("GET /api/cupons/:id", err);
   }
@@ -46,9 +47,9 @@ export async function GET(request: Request, { params }: Contexto) {
 // PUT /api/cupons/:id — substitui o cupom inteiro (somente nutricionista)
 export async function PUT(request: Request, { params }: Contexto) {
   try {
-    const admin = await preparar(request);
-    if (ehResposta(admin)) return admin;
-    return json(await atualizarCupom(admin, (await params).id, await lerJson(request), "PUT"));
+    const p = await preparar(request);
+    if (ehResposta(p)) return p;
+    return json(await atualizarCupom(p.admin, (await params).id, await lerJson(request), "PUT", p.email));
   } catch (err) {
     return erroInterno("PUT /api/cupons/:id", err);
   }
@@ -57,9 +58,9 @@ export async function PUT(request: Request, { params }: Contexto) {
 // PATCH /api/cupons/:id — altera só os campos enviados (somente nutricionista)
 export async function PATCH(request: Request, { params }: Contexto) {
   try {
-    const admin = await preparar(request);
-    if (ehResposta(admin)) return admin;
-    return json(await atualizarCupom(admin, (await params).id, await lerJson(request), "PATCH"));
+    const p = await preparar(request);
+    if (ehResposta(p)) return p;
+    return json(await atualizarCupom(p.admin, (await params).id, await lerJson(request), "PATCH", p.email));
   } catch (err) {
     return erroInterno("PATCH /api/cupons/:id", err);
   }
@@ -68,9 +69,9 @@ export async function PATCH(request: Request, { params }: Contexto) {
 // DELETE /api/cupons/:id — exclui (somente nutricionista)
 export async function DELETE(request: Request, { params }: Contexto) {
   try {
-    const admin = await preparar(request);
-    if (ehResposta(admin)) return admin;
-    return json(await excluirCupom(admin, (await params).id));
+    const p = await preparar(request);
+    if (ehResposta(p)) return p;
+    return json(await excluirCupom(p.admin, (await params).id, p.email));
   } catch (err) {
     return erroInterno("DELETE /api/cupons/:id", err);
   }

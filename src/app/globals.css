@@ -28,3 +28,22 @@
     scrollbar-color: #4C6C54 #E2E8F0;
   }
 }
+
+
+/* Depoimentos da página inicial: carrossel contínuo que pausa ao passar o mouse (ver src/app/page.tsx). */
+@keyframes depoimentos-rolar {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); } /* metade = uma lista completa, pois ela é repetida */
+}
+.depoimentos-trilho {
+  animation: depoimentos-rolar 75s linear infinite;
+}
+.depoimentos-janela:hover .depoimentos-trilho,
+.depoimentos-janela:focus-within .depoimentos-trilho {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .depoimentos-trilho { animation: none; }
+  .depoimentos-copia { display: none; }
+  .depoimentos-janela { overflow-x: auto; }
+}

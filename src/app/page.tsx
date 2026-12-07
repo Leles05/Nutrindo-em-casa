@@ -529,13 +529,19 @@ export default function PaginaInicialLanding() {
               Conquistas diárias de quem substituiu o estresse na mesa por acolhimento e técnica.
             </p>
           </div>
+        </div>
 
-          {/* Cinco cards: em linhas de 3, 2 ou 1, sempre centralizados (o último nunca fica solto à esquerda) */}
-          <div className="flex flex-wrap justify-center gap-6">
-            {depoimentos.map((dep, index) => (
+        {/* Carrossel contínuo: os cards rolam em ciclo e PARAM quando o mouse (ou o toque) está sobre eles, para dar tempo de ler.
+            A lista é repetida uma vez (a cópia fica escondida de leitores de tela) para a volta ser sem emenda.
+            Quem prefere menos movimento (configuração do aparelho) vê os cards parados, com rolagem manual.
+            Os estilos estão em globals.css (.depoimentos-*). */}
+        <div className="depoimentos-janela mt-12 -mx-4 sm:-mx-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+          <div className="depoimentos-trilho flex w-max items-stretch">
+            {[...depoimentos, ...depoimentos].map((dep, index) => (
               <div
                 key={index}
-                className="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                aria-hidden={index >= depoimentos.length ? true : undefined}
+                className={`${index >= depoimentos.length ? "depoimentos-copia " : ""}w-[300px] sm:w-[360px] shrink-0 mr-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4`}
               >
                 <div className="space-y-3">
                   {/* ESTRELAS E ÍCONE DE CITAÇÃO */}
@@ -571,7 +577,6 @@ export default function PaginaInicialLanding() {
               </div>
             ))}
           </div>
-
         </div>
       </section>
 

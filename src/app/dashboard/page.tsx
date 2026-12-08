@@ -628,7 +628,7 @@ export default function PaginaDashboard() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold hover:bg-emerald-100 transition-colors"
           >
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Plano {dadosPlano.plano} • Ativo</span>
+            <span>{prontoParaTour ? `Plano ${dadosPlano.plano.charAt(0).toUpperCase()}${dadosPlano.plano.slice(1)} • Ativo` : "Carregando plano..."}</span>
           </Link>
 
           {/* Avatar / Iniciais do Usuário */}
@@ -677,7 +677,8 @@ export default function PaginaDashboard() {
       )}
 
       {/* BANNER SE A ANAMNESE ESTIVER CONCLUÍDA MAS 1ª CONSULTA NÃO AGENDADA (PASSO FINAL DE ONBOARDING) */}
-      {anamneseConcluida && !consultaAgendada && (
+      {/* só depois de carregar os dados: antes disso o aviso piscava para quem já tem consulta marcada */}
+      {prontoParaTour && anamneseConcluida && !consultaAgendada && (
         <div className="bg-gradient-to-r from-emerald-50 via-white to-sky-50 border-2 border-emerald-400 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs shadow-md animate-in fade-in">
           <div className="flex items-center gap-3.5">
             <div className="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 font-bold text-2xl shadow-2xs">

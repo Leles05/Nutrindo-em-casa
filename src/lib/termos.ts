@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * TCLE de Telenutrição e Consentimento para dados da criança (textos em app/termos e lib/documentosLegais.ts).
  * AO ALTERAR O TEXTO DE QUALQUER UM, SUBA ESTA VERSÃO: todos os clientes voltam a ver a tela de aceite.
  */
-export const TERMOS_VERSAO = "4.1";
+export const TERMOS_VERSAO = "4.2";
 export const TERMOS_DATA = "Dezembro de 2026";
 
 export interface DadosAceite {

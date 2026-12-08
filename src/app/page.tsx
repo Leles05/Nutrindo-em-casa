@@ -812,7 +812,7 @@ export default function PaginaInicialLanding() {
           </div>
 
           <p className="text-center text-[11px] sm:text-xs text-slate-500 max-w-2xl mx-auto leading-relaxed">
-            Garantia de 7 dias com devolução integral. A assinatura renova automaticamente ao fim de cada período e você pode cancelar quando quiser. Ao assinar, você concorda com os Termos de Uso e a Política de Privacidade (links no rodapé da página).
+            Garantia de 7 dias para o agendamento do atendimento e, por lei, direito de arrependimento em 7 dias com devolução integral. A assinatura renova automaticamente ao fim de cada período e você pode cancelar quando quiser. Ao assinar, você concorda com os Termos de Uso e a Política de Privacidade (links no rodapé da página).
           </p>
         </div>
       </section>

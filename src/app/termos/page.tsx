@@ -6,7 +6,7 @@ import { TERMOS_DATA, TERMOS_VERSAO } from "@/lib/termos";
 export const metadata = {
   title: "Termos de Uso • Nutrindo em Casa",
   description:
-    "Termos de Uso, condições de assinatura, pagamento, renovação automática, garantia de 7 dias e tratamento de dados da plataforma Nutrindo em Casa.",
+    "Termos de Uso, condições de assinatura, pagamento, renovação automática, garantia de agendamento, direito de arrependimento de 7 dias e tratamento de dados da plataforma Nutrindo em Casa.",
 };
 
 interface Secao {
@@ -72,10 +72,11 @@ const SECOES: Secao[] = [
     ],
   },
   {
-    titulo: "5. Garantia de 7 dias com devolução integral",
+    titulo: "5. Garantia de 7 dias do agendamento e direito de arrependimento",
     destaque: true,
     paragrafos: [
-      "Em respeito ao art. 49 do Código de Defesa do Consumidor, você tem 7 dias a partir da confirmação do pagamento para desistir da contratação, com devolução de 100% do valor pago, sem burocracia.",
+      "Garantia de 7 dias do agendamento: como o material e o plano prático são personalizados após a avaliação clínica, a nossa garantia de 7 dias vale exclusivamente para o agendamento. Ela assegura que o seu atendimento individualizado seja marcado, com a primeira consulta com a especialista e a devolutiva do caso da criança com as estratégias iniciais dentro desse prazo.",
+      "Direito de arrependimento: independentemente dessa garantia, e em respeito ao art. 49 do Código de Defesa do Consumidor, você tem 7 dias a partir da confirmação do pagamento para desistir da contratação, com devolução de 100% do valor pago, sem burocracia. Esse direito é previsto em lei e não depende do agendamento.",
       "Para solicitar, escreva para metodonutrindoemcasa@gmail.com ou use o suporte da plataforma. Respondemos ao seu pedido em até 48 horas úteis. O estorno é feito pelo mesmo meio de pagamento, pela plataforma do Mercado Pago; o prazo para o valor aparecer na fatura ou na conta depende da operadora do cartão ou do banco.",
     ],
   },
@@ -85,7 +86,7 @@ const SECOES: Secao[] = [
       "Você pode cancelar a renovação automática a qualquer momento, sem multa ou taxa de rescisão, em Configurações > Assinatura, ou pelo e-mail metodonutrindoemcasa@gmail.com. O acesso continua até o último dia do período já pago.",
     ],
     itens: [
-      "O cancelamento interrompe as renovações futuras. Valores já pagos, inclusive parcelas que ainda constem na fatura do seu cartão, não são devolvidos fora do prazo de garantia de 7 dias, pois o ciclo contratado permanece disponível até o fim;",
+      "O cancelamento interrompe as renovações futuras. Valores já pagos, inclusive parcelas que ainda constem na fatura do seu cartão, não são devolvidos fora do prazo de arrependimento de 7 dias, pois o ciclo contratado permanece disponível até o fim;",
       "Upgrade do Plano Trimestral para o Anual: o crédito concedido é o informado na tela de contratação, e a nova assinatura substitui a anterior, evitando cobrança em duplicidade.",
     ],
   },
@@ -93,7 +94,7 @@ const SECOES: Secao[] = [
     titulo: "7. Encerramento da assinatura e acesso ao plano alimentar",
     destaque: true,
     paragrafos: [
-      "Considera-se encerrada a assinatura quando deixar de existir ciclo contratado vigente, seja por cancelamento seguido do término do período já pago, pelo término de um período não renovado, pela devolução dos valores pagos (inclusive no prazo de garantia de 7 dias) ou pela suspensão por falta de pagamento.",
+      "Considera-se encerrada a assinatura quando deixar de existir ciclo contratado vigente, seja por cancelamento seguido do término do período já pago, pelo término de um período não renovado, pela devolução dos valores pagos (inclusive no prazo de arrependimento de 7 dias) ou pela suspensão por falta de pagamento.",
       "Encerrada a assinatura, a conta e o prontuário não são excluídos, e o(a) usuário(a) poderá continuar acessando a plataforma com o seu login, exclusivamente para:",
     ],
     itens: [

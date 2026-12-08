@@ -181,13 +181,15 @@ const diario = [
   [1, "Banana com aveia", "Lanche da tarde", "provou", "Provou o amassadinho com aveia."],
 ];
 
+// [horas atrás, quem, texto]: a última mensagem é da nutri e bem recente, para aparecer como NOVA no sininho
 const chat = [
-  [13, "usuario", "Oi, Dra. Laís! Hoje o Pedro cheirou a cenoura e não fez drama. Posso considerar uma vitória?"],
-  [13, "nutri", "Com certeza, Mariana! Cheirar já é um passo importante. Anote no diário e comemore sem pressionar."],
-  [8, "usuario", "Ele provou uma lasquinha de maçã! Mas depois não quis o resto. Devo insistir?"],
-  [8, "nutri", "Não insista. Um 'provou' já conta. Ofereça de novo amanhã, sem comentar. A exposição repetida é o que funciona."],
-  [3, "usuario", "Dra., ele comeu 3 rodelas de cenoura cozida hoje! Obrigada por tudo."],
-  [3, "nutri", "Que orgulho! Vamos conversar na próxima consulta sobre o próximo alimento-alvo. Parabéns pelo trabalho em casa!"],
+  [13 * 24, "usuario", "Oi, Dra. Laís! Hoje o Pedro cheirou a cenoura e não fez drama. Posso considerar uma vitória?"],
+  [13 * 24 - 2, "nutri", "Com certeza, Mariana! Cheirar já é um passo importante. Anote no diário e comemore sem pressionar."],
+  [8 * 24, "usuario", "Ele provou uma lasquinha de maçã! Mas depois não quis o resto. Devo insistir?"],
+  [8 * 24 - 3, "nutri", "Não insista. Um 'provou' já conta. Ofereça de novo amanhã, sem comentar. A exposição repetida é o que funciona."],
+  [3 * 24, "usuario", "Dra., ele comeu 3 rodelas de cenoura cozida hoje! Obrigada por tudo."],
+  [3 * 24 - 4, "nutri", "Que orgulho! Vamos conversar na próxima consulta sobre o próximo alimento-alvo. Parabéns pelo trabalho em casa!"],
+  [2, "nutri", "Mariana, deixei uma devolutiva nova com as metas da semana. Qualquer dúvida, é só chamar por aqui. Boa semana!"],
 ];
 
 /* ---------- execução ---------- */
@@ -225,7 +227,7 @@ async function main() {
     return;
   }
 
-  console.log("Vai criar/refazer: login, perfil (plano Anual ATIVO), aceite dos termos, anamnese, 2 consultas, 2 devolutivas, 10 registros de diário, 6 mensagens, 1 fatura paga.");
+  console.log("Vai criar/refazer: login, perfil (plano Anual ATIVO), aceite dos termos, anamnese, 2 consultas, 2 devolutivas, 10 registros de diário, 7 mensagens (a última, da nutri, como NOVA), 1 fatura paga, tour de boas-vindas ligado.");
   if (!aplicar) return console.log("(nada foi gravado; acrescente --aplicar)");
 
   // login (senha gerada; guardada só no arquivo local ignorado pelo Git)
@@ -249,6 +251,9 @@ async function main() {
   }
   fs.writeFileSync(arquivoSenha, `# Conta de demonstração (${arquivoEnv}). Arquivo local, fora do Git.\nDEMO_EMAIL=${EMAIL}\nDEMO_SENHA=${senha}\nDEMO_BANCO=${url}\n`);
 
+  // como no primeiro acesso: o "Como usar a plataforma" abre sozinho (a preferência fica na anamnese e no login)
+  await sb.auth.admin.updateUserById(usuario.id, { user_metadata: { nome: NOME_RESPONSAVEL, tour_oculto: false } });
+
   await limpar();
   const agora = new Date();
   const mais1ano = new Date(agora.getTime() + DIAS_DE_ACESSO * 864e5);
@@ -271,7 +276,7 @@ async function main() {
   };
 
   await ins("aceites_termos", [{ user_email: EMAIL, versao: TERMOS_VERSAO, termos: true, privacidade: true, consentimento_saude: true, tcle_telenutricao: true, renovacao_automatica: false, origem: "app", created_at: diasAtras(21).toISOString() }]);
-  await ins("anamneses", [{ user_email: EMAIL, respostas: respostasAnamnese, concluida: true, updated_at: diasAtras(20).toISOString() }]);
+  await ins("anamneses", [{ user_email: EMAIL, respostas: { ...respostasAnamnese, _tour_oculto: false }, concluida: true, updated_at: diasAtras(20).toISOString() }]);
   await ins("faturas", [{ user_email: EMAIL, gateway_pagamento_id: `demo-${crypto.randomUUID().slice(0, 8)}`, descricao: "Assinatura Nutrindo em Casa - Plano Anual", valor: 2009.4, forma_pagamento: "PIX", status: "Pago", data_emissao: diasAtras(21).toISOString() }]);
 
   await ins("agendamentos", [
@@ -286,8 +291,8 @@ async function main() {
 
   await ins("diario_refeicoes", diario.map(([d, alimento, refeicao, degrau, observacoes]) => ({ user_email: EMAIL, alimento, refeicao, degrau, observacoes, data_registro: diasAtras(d, 19).toISOString() })));
 
-  await ins("mensagens_chat", chat.map(([d, remetente, texto], i) => {
-    const quando = diasAtras(d, 9 + (i % 2) * 2);
+  await ins("mensagens_chat", chat.map(([horas, remetente, texto]) => {
+    const quando = new Date(hoje.getTime() - horas * 36e5);
     return { user_email: EMAIL, remetente, texto, horario: hhmm(quando), created_at: quando.toISOString() };
   }));
 

@@ -1906,9 +1906,9 @@ function ConteudoCheckout() {
                   <Award className="h-4 w-4" />
                 </div>
                 <div>
-                  <strong className="text-slate-800 block text-xs">Garantia de 7 Dias de Atendimento e Direcionamento</strong>
+                  <strong className="text-slate-800 block text-xs">Garantia de 7 Dias para o Agendamento</strong>
                   <span className="text-slate-500 text-[11px] leading-relaxed block">
-                    Como o plano prático é personalizado após a avaliação clínica, a garantia de 7 dias assegura o agendamento do seu atendimento individualizado, a primeira consulta com a especialista e a devolutiva do caso da criança com as estratégias iniciais.
+                    Como o plano prático é personalizado após a avaliação clínica, a garantia de 7 dias vale exclusivamente para o agendamento: assegura que o seu atendimento individualizado seja marcado, com a primeira consulta com a especialista e a devolutiva do caso da criança com as estratégias iniciais dentro desse prazo.
                   </span>
                 </div>
               </div>

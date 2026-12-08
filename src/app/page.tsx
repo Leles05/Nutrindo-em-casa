@@ -54,7 +54,7 @@ export default function PaginaInicialLanding() {
     {
       pergunta: "Como funciona a garantia de 7 dias e o cancelamento?",
       resposta:
-        "Garantia de 7 Dias de Atendimento e Direcionamento: Como o material e o plano prático são personalizados após a avaliação clínica, nossa garantia de 7 dias assegura o agendamento do seu atendimento individualizado, a realização da primeira consulta com a especialista e a análise/devolutiva do caso da criança com as estratégias iniciais dentro desse prazo. Os planos podem ser cancelados a qualquer momento na sua aba de configurações."
+        "Garantia de 7 Dias para o Agendamento: Como o material e o plano prático são personalizados após a avaliação clínica, nossa garantia de 7 dias vale exclusivamente para o agendamento: assegura que o seu atendimento individualizado seja marcado, com a primeira consulta com a especialista e a devolutiva do caso da criança com as estratégias iniciais dentro desse prazo. Os planos podem ser cancelados a qualquer momento na sua aba de configurações."
     }
   ];
 

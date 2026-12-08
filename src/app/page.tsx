@@ -534,15 +534,16 @@ export default function PaginaInicialLanding() {
         {/* Carrossel contínuo: os cards rolam em ciclo e PARAM quando o mouse (ou o toque) está sobre eles, para dar tempo de ler.
             A lista é repetida uma vez (a cópia fica escondida de leitores de tela) para a volta ser sem emenda.
             Quem prefere menos movimento (configuração do aparelho) vê os cards parados, com rolagem manual.
-            O card sob o mouse cresce um pouco (a janela tem folga em cima e embaixo para ele não ser cortado).
+            O card sob o mouse vem para a frente e cresce 10% (a janela tem folga em cima e embaixo para ele não ser cortado);
+            os demais ficam um pouco apagados enquanto isso (regra em globals.css).
             Os estilos do movimento estão em globals.css (.depoimentos-*). */}
-        <div className="depoimentos-janela mt-6 -mx-4 sm:-mx-6 py-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+        <div className="depoimentos-janela mt-0 -mx-4 sm:-mx-6 py-14 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
           <div className="depoimentos-trilho flex w-max items-stretch">
             {[...depoimentos, ...depoimentos].map((dep, index) => (
               <div
                 key={index}
                 aria-hidden={index >= depoimentos.length ? true : undefined}
-                className={`${index >= depoimentos.length ? "depoimentos-copia " : ""}w-[300px] sm:w-[360px] shrink-0 mr-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:scale-105 hover:z-10 motion-reduce:hover:scale-100 transition-all duration-300 flex flex-col justify-between space-y-4`}
+                className={`${index >= depoimentos.length ? "depoimentos-copia " : ""}w-[300px] sm:w-[360px] shrink-0 mr-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-sm hover:shadow-2xl hover:scale-110 hover:z-20 motion-reduce:hover:scale-100 transition-all duration-300 flex flex-col justify-between space-y-4`}
               >
                 <div className="space-y-3">
                   {/* ESTRELAS E ÍCONE DE CITAÇÃO */}

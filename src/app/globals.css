@@ -42,6 +42,11 @@
 .depoimentos-janela:focus-within .depoimentos-trilho {
   animation-play-state: paused;
 }
+/* Com um card sob o mouse, os outros recuam um pouco e o card em foco se destaca */
+.depoimentos-trilho > div { transition-property: all; }
+.depoimentos-trilho:has(> div:hover) > div:not(:hover) {
+  opacity: 0.65;
+}
 @media (prefers-reduced-motion: reduce) {
   .depoimentos-trilho { animation: none; }
   .depoimentos-copia { display: none; }

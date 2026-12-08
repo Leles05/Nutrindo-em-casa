@@ -9,7 +9,11 @@
  *
  * - `--env` diz QUAL banco usar (.env.teste.bak = banco de testes; .env.producao.bak = produção). Não há padrão de propósito.
  * - Só mexe nas linhas desta conta (e-mail abaixo). Rodar de novo apaga e refaz os dados DELA; nada de outros clientes.
+ * - `--email outro@exemplo.com` troca o e-mail da conta (padrão: cliente.demo@nutrindoemcasa.com.br).
+ * - `--dias-de-acesso 8` limita por quantos dias o plano Anual da conta fica ativo (padrão 365). Em produção,
+ *   use um prazo curto: a conta tem acesso pago ao conteúdo e deve expirar sozinha depois da apresentação.
  * - A senha é gerada na hora e salva em `.env.demo-conta` (ignorado pelo Git). Ela não é exibida no terminal.
+ *   Para escolher a senha, defina a variável de ambiente DEMO_SENHA ao rodar (ela NÃO fica no código nem no Git).
  *   Se a conta já existe, a senha é mantida; para trocar, use `--nova-senha`.
  * - Não envia e-mail nenhum.
  * - Para REMOVER a conta e tudo dela: `--remover` (junto de --env e --aplicar).
@@ -19,14 +23,17 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
-const EMAIL = "cliente.demo@nutrindoemcasa.com.br";
-const NOME_RESPONSAVEL = "Mariana Souza (Demonstração)";
-const TERMOS_VERSAO = "4.1"; // mesma de src/lib/termos.ts
-
 const args = process.argv.slice(2);
 const temFlag = (f) => args.includes(f);
 const valorDe = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
 const raiz = path.resolve(import.meta.dirname, "..");
+// versão vigente dos termos: lida do código, para a conta nunca cair na tela de aceite por versão velha
+const TERMOS_VERSAO = fs.readFileSync(path.join(raiz, "src/lib/termos.ts"), "utf8").match(/TERMOS_VERSAO = "([^"]+)"/)[1];
+const DIAS_DE_ACESSO = Number(valorDe("--dias-de-acesso") || 365);
+
+const EMAIL = (valorDe("--email") || "cliente.demo@nutrindoemcasa.com.br").trim().toLowerCase();
+const NOME_RESPONSAVEL = "Mariana Souza (Demonstração)";
+
 
 const arquivoEnv = valorDe("--env");
 if (!arquivoEnv) {
@@ -228,8 +235,9 @@ async function main() {
     const m = fs.readFileSync(arquivoSenha, "utf8").match(/^DEMO_SENHA=(.*)$/m);
     if (m) senha = m[1].trim();
   }
-  const senhaNova = !senha || temFlag("--nova-senha");
-  if (!senha || temFlag("--nova-senha")) senha = crypto.randomBytes(9).toString("base64url") + "#7a";
+  const senhaNova = !senha || temFlag("--nova-senha") || Boolean(process.env.DEMO_SENHA && !existente);
+  if (process.env.DEMO_SENHA && (!existente || temFlag("--nova-senha"))) senha = process.env.DEMO_SENHA;
+  else if (!senha || temFlag("--nova-senha")) senha = crypto.randomBytes(9).toString("base64url") + "#7a";
   let usuario = existente;
   if (!usuario) {
     const { data, error } = await sb.auth.admin.createUser({ email: EMAIL, password: senha, email_confirm: true, app_metadata: { role: "cliente" }, user_metadata: { nome: NOME_RESPONSAVEL } });
@@ -243,7 +251,7 @@ async function main() {
 
   await limpar();
   const agora = new Date();
-  const mais1ano = new Date(agora.getTime() + 365 * 864e5);
+  const mais1ano = new Date(agora.getTime() + DIAS_DE_ACESSO * 864e5);
 
   const perfil = {
     email: EMAIL, nome: NOME_RESPONSAVEL, telefone: "(11) 90000-0000",

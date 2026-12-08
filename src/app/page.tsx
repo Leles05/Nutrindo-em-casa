@@ -308,7 +308,7 @@ export default function PaginaInicialLanding() {
               <div className="pt-2 text-xs text-slate-600 italic bg-amber-50/70 p-3 rounded-xl border border-amber-200/60 flex items-start gap-2">
                 <span className="text-amber-500 font-serif text-lg leading-none">“</span>
                 <span className="text-[11px] leading-relaxed">
-                  A Laís me ajudou a ver uma forma diferente de alimentar a minha filha e entender que ela tinha um jeito diferente de se expressar. — pai de menina, 6 anoso!
+                  A Laís me ajudou a ver uma forma diferente de alimentar a minha filha e entender que ela tinha um jeito diferente de se expressar. — pai de menina, 6 anos
                 </span>
               </div>
             </div>
@@ -351,7 +351,7 @@ export default function PaginaInicialLanding() {
                   100%
                 </span>
                 <strong className="text-xs sm:text-sm font-extrabold text-slate-800 block">
-                  Videoaulas Práticas (Panda Video)
+                  Videoaulas Práticas
                 </strong>
                 <p className="text-xs text-slate-500 leading-snug">
                   Aulas exclusivas com a Dra. Laís ensinando estratégias de aproximação sensorial.
@@ -872,7 +872,7 @@ export default function PaginaInicialLanding() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Ambiente Seguro com tecnologia Mercado Pago e Panda Video. Proteção integral de dados LGPD.</span>
+              <span>Ambiente Seguro com tecnologia Mercado Pago. Proteção integral de dados LGPD.</span>
             </div>
             <span>© {new Date().getFullYear()} Nutrindo em Casa. Suporte: (41) 98492-6020</span>
           </div>
